@@ -264,8 +264,6 @@ body.guest .offline { inset:0 0 auto 0; }
 .sheet-user .rl { font-size:12px; line-height:16px; color:var(--muted); }
 
 /* ===== CSS 6b. PART CARD, PHOTO VIEWER, PARTS PAGE (CSS) ===== */
-.pgrid { display:grid; grid-template-columns:1fr; gap:12px; align-items:start; }
-@media (min-width:600px) { .pgrid { grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; } }
 .pcard { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); overflow:hidden; min-width:0; }
 .pcard .ph { position:relative; aspect-ratio:4/3; background:var(--surface-hover); touch-action:pan-y; overflow:hidden; }
 .pcard .ph img { -webkit-user-drag:none; user-select:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; opacity:0; transition:opacity .15s; }
@@ -311,16 +309,6 @@ body.guest .offline { inset:0 0 auto 0; }
 .stepper button { width:44px; height:44px; border:0; background:none; display:flex; align-items:center; justify-content:center; color:var(--text); padding:0; }
 .stepper button:hover { background:var(--surface-hover); }
 .stepper .v { min-width:40px; text-align:center; font-weight:600; font-size:16px; }
-/* Desktop: the details open as a floating panel under the card, over the cards below it (the grid row never grows) */
-@media (min-width:1024px) {
-  .pcard:not(.small):not(.sk) { position:relative; overflow:visible; }
-  .pcard:not(.small):not(.sk) .ph { border-radius:var(--r-card) var(--r-card) 0 0; }
-  .pcard:not(.small):not(.sk) .xp { border-radius:0 0 var(--r-card) var(--r-card); }
-  .pcard.open:not(.small) { z-index:25; }
-  .pcard.open:not(.small) .xp { border-radius:0; }
-  .pcard:not(.small) .more { position:absolute; top:100%; left:-1px; right:-1px; margin-top:-1px; background:var(--surface);
-    border:1px solid var(--border); border-radius:0 0 var(--r-card) var(--r-card); box-shadow:var(--shadow-modal); }
-}
 /* Desktop hover tooltip with the full details of a part */
 .ctip { position:fixed; z-index:40; width:300px; max-width:calc(100vw - 16px); padding:12px 16px; background:var(--surface); border:1px solid var(--border);
   border-radius:var(--r-card); box-shadow:var(--shadow-modal); pointer-events:none; }
@@ -343,44 +331,6 @@ body.guest .offline { inset:0 0 auto 0; }
 .vtog.on { border-color:var(--accent); background:var(--accent-12); color:var(--accent); }
 @media (min-width:1024px) { .vtog { width:36px; height:36px; } }
 
-/* LIST VIEW: photo on the left, ALL the information on the right (no arrow needed).
-   Phone: same layout, everything smaller. Desktop (>=1024px): two cards per row. */
-.pgrid.list { grid-template-columns:1fr; gap:10px; }
-.pgrid.list .pcard:not(.small):not(.sk) { display:grid; grid-template-columns:96px minmax(0,1fr); grid-template-areas:"ph info" "ph more"; grid-template-rows:auto 1fr; overflow:hidden; }
-.pgrid.list .pcard .ph { grid-area:ph; aspect-ratio:auto; height:100%; min-height:110px; border-radius:0; }
-.pgrid.list .pcard .info { grid-area:info; padding:7px 8px 4px 10px; gap:6px; }
-.pgrid.list .pcard .xp { display:none; }
-.pgrid.list .pcard:not(.small):not(.sk) .more { grid-area:more; display:block; position:static; margin:0; border:0; border-radius:0; box-shadow:none; background:none; padding:0 8px 8px 10px; align-self:start; }
-.pgrid.list .pcard .nm { font-size:14px; line-height:18px; }
-.pgrid.list .pcard .veh { font-size:12px; line-height:16px; }
-.pgrid.list .pcard .pa { width:26px; height:26px; }
-.pgrid.list .pcard .pa svg { width:14px; height:14px; }
-.pgrid.list .pcard .pa.l { left:4px; } .pgrid.list .pcard .pa.r { right:4px; }
-.pgrid.list .pcard .ph[data-ph] { cursor:grab; user-select:none; -webkit-user-select:none; }
-.pgrid.list .pcard .cnt, .pgrid.list .pcard .qb { bottom:4px; height:20px; padding:0 6px; font-size:11px; line-height:14px; }
-.pgrid.list .pcard .cnt { left:4px; } .pgrid.list .pcard .qb { right:4px; }
-.pgrid.list .pcard dl { gap:5px 8px; margin:0 0 8px; padding-top:6px; border-top:1px solid var(--border); }
-.pgrid.list .pcard dt { font-size:11px; line-height:14px; }
-.pgrid.list .pcard dd { font-size:12px; line-height:16px; }
-.pgrid.list .pcard .stepper button { width:32px; height:32px; }
-.pgrid.list .pcard .stepper .v { min-width:30px; font-size:14px; }
-.pgrid.list .pcard .qrow .btn { min-height:32px; height:32px; padding:0 12px; font-size:13px; }
-.pgrid.list .pcard.sk { display:block; }
-.pgrid.list .pcard.sk .ph { height:90px; min-height:0; }
-@media (min-width:600px) { .pgrid.list .pcard:not(.small):not(.sk) { grid-template-columns:150px minmax(0,1fr); } .pgrid.list .pcard .ph { min-height:150px; } }
-@media (min-width:1024px) {
-  .pgrid.list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-  .pgrid.list .pcard:not(.small):not(.sk) { grid-template-columns:clamp(130px,36%,210px) minmax(0,1fr); }
-  .pgrid.list .pcard:not(.small):not(.sk) .info { padding:12px 12px 6px 14px; }
-  .pgrid.list .pcard:not(.small):not(.sk) .more { padding:0 12px 12px 14px; }
-  .pgrid.list .pcard .nm { font-size:16px; line-height:22px; }
-  .pgrid.list .pcard .veh { font-size:14px; line-height:20px; }
-  .pgrid.list .pcard dt { font-size:12px; line-height:16px; }
-  .pgrid.list .pcard dd { font-size:14px; line-height:20px; }
-  .pgrid.list .pcard dl { gap:8px 12px; margin-bottom:12px; padding-top:10px; }
-  .pgrid.list .pcard .stepper button { width:36px; height:36px; }
-  .pgrid.list .pcard .qrow .btn { min-height:36px; height:36px; font-size:14px; }
-}
 
 .viewer { position:fixed; inset:0; z-index:80; background:#000; color:#fff; display:flex; flex-direction:column; }
 .viewer .vtop { display:flex; align-items:center; justify-content:space-between; padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px 16px; }
@@ -737,6 +687,132 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
   [dir="rtl"] .sidebar { inset:16px 16px 16px auto; border-left:1px solid var(--border); border-right:1px solid var(--border); }
   [dir="rtl"] .main { margin-left:0; margin-right:calc(var(--sidebar-w) + 24px); }
 }
+
+
+/* ===== CSS 8. PARTS PAGE REDESIGN: premium photo-first cards ===== */
+:root{--g-bg:linear-gradient(150deg,rgba(255,255,255,.70),rgba(255,255,255,.30));--g-edge:rgba(255,255,255,.80);--g-chip:rgba(255,255,255,.62);--barh:48px;
+  --g-shadow:0 10px 28px rgba(15,28,48,.10),0 2px 6px rgba(15,28,48,.06),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25);}
+:root[data-theme="dark"]{--g-bg:linear-gradient(150deg,rgba(255,255,255,.11),rgba(255,255,255,.035));--g-edge:rgba(255,255,255,.15);--g-chip:rgba(255,255,255,.08);
+  --g-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.03);}
+
+/* grid: 2 columns on phones, as many 200px+ columns as fit on bigger screens */
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+@media (min-width:600px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:14px;}}
+@media (min-width:1024px){.pgrid{gap:18px;}}
+.pgrid.list{grid-template-columns:1fr;gap:12px;}
+@media (min-width:1024px){.pgrid.list{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* card */
+.pcard.lux{position:relative;overflow:visible;display:flex;flex-direction:column;border-radius:18px;background:var(--g-bg);border:1px solid var(--g-edge);box-shadow:var(--g-shadow);}
+.pcard.lux .ph{aspect-ratio:4/5;border-radius:17px 17px 0 0;background:var(--surface-hover);isolation:isolate;}
+.pcard.lux .ph:not([data-ph]){background:linear-gradient(160deg,var(--accent-12),var(--surface-hover));}
+/* the photo always sits on a blurred copy of itself, so there are never empty white sides */
+.pcard.lux .ph[data-ph]::before{content:"";position:absolute;inset:-12%;z-index:-1;background:var(--bgimg,none) center/cover no-repeat;filter:blur(22px) saturate(1.25) brightness(.97);}
+.pcard.lux .ph img{object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28));}
+.pcard.lux .ph[data-fit="cover"] img{object-fit:cover;object-position:center 45%;filter:none;}
+.pcard.lux .ph[data-fit="cover"]::before{display:none;}
+.pcard.lux .ph::after{content:"";position:absolute;inset:auto 0 0 0;height:58%;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,12,20,0),rgba(6,12,20,.52) 55%,rgba(6,12,20,.86));}
+.pcard.lux .ph .open{z-index:1;}
+
+/* badges and arrows on the photo */
+.pcard.lux .cnt{direction:ltr;unicode-bidi:isolate;}
+.pcard.lux .cnt,.pcard.lux .qb{top:8px;bottom:auto;z-index:2;height:24px;padding:0 9px;background:rgba(8,14,22,.56);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:11.5px;}
+.pcard.lux .qb::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-end:6px;box-shadow:0 0 6px currentColor;}
+.pcard.lux .qb.ok{color:#8FF0C4;} .pcard.lux .qb.low{color:#FFD27A;} .pcard.lux .qb.out{color:#FFB4AB;}
+.pcard.lux .pa{z-index:2;width:30px;height:30px;background:rgba(8,14,22,.5);border-color:rgba(255,255,255,.22);color:#fff;}
+.pcard.lux .pa:hover{background:rgba(8,14,22,.78);}
+.pcard.lux .pa svg{width:16px;height:16px;}
+@media (hover:hover){.pcard.lux .pa{opacity:0;transition:opacity .18s,background .15s;}.pcard.lux:hover .pa{opacity:1;}}
+
+/* info laid over the bottom of the photo (fixed height, so every card is the same) */
+.pcard.lux .info{position:relative;z-index:2;height:70px;margin-top:-70px;padding:0 12px 9px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;color:#fff;}
+.pcard.lux .txt{width:100%;}
+.pcard.lux .nm{font-size:14.5px;line-height:19px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);}
+.pcard.lux .nm .ty{font-weight:500;color:rgba(255,255,255,.80);}
+.pcard.lux .veh{font-size:12.5px;line-height:17px;font-weight:500;color:rgba(255,255,255,.93);text-shadow:0 1px 2px rgba(0,0,0,.45);}
+.pcard.lux .mt{font-size:11.5px;line-height:15px;color:rgba(255,255,255,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.45);}
+
+/* action bar: ONE quiet glass strip - edit | arrow | delete, thin icons, hairline dividers, colour only on hover/open */
+:root{--divider:rgba(15,28,48,.12);--ico:#4A5A66;}
+:root[data-theme="dark"]{--divider:rgba(255,255,255,.12);--ico:#A9B6BF;}
+.pcard.lux .bar{display:flex;align-items:stretch;height:var(--barh);padding:0;border-top:1px solid var(--g-edge);}
+.pcard.lux .bar button{position:relative;flex:1 1 0;height:100%;border:0;border-radius:0;background:transparent;color:var(--ico);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .15s,color .15s;}
+.pcard.lux .bar .xp{flex:1.5 1 0;color:var(--text);}
+.pcard.lux .bar button + button{background-image:linear-gradient(var(--divider),var(--divider));background-size:1px 50%;background-repeat:no-repeat;background-position:left center;}
+[dir="rtl"] .pcard.lux .bar button + button{background-position:right center;}
+.pcard.lux .bar .edit{border-end-start-radius:17px;}
+.pcard.lux .bar .del{border-end-end-radius:17px;}
+.pcard.lux .bar .edit svg,.pcard.lux .bar .del svg{width:17px;height:17px;stroke-width:1.6;}
+.pcard.lux .bar .xp svg{width:22px;height:22px;stroke-width:1.8;transition:transform .18s;}
+.pcard.lux .bar .edit:hover{background-color:var(--accent-12);color:var(--accent);}
+.pcard.lux .bar .del:hover{background-color:var(--danger-12);color:var(--danger);}
+.pcard.lux .bar .xp:hover{background-color:var(--accent-12);color:var(--accent);}
+.pcard.lux.open .bar .xp{background-color:var(--accent-12);color:var(--accent);}
+.pcard.lux.open .bar .xp svg{transform:rotate(180deg);}
+.pcard.lux.open .bar button{border-radius:0;}
+
+/* details panel */
+.pcard.lux .more{display:none;padding:12px 14px 14px;border-top:1px solid var(--g-edge);border-radius:0 0 17px 17px;}
+.pcard.lux.open .more{display:block;}
+@media (min-width:1024px){
+  .pcard.lux.open{z-index:25;}
+  .pcard.lux .more{position:absolute;top:calc(100% - 6px);left:-1px;width:max(calc(100% + 2px),300px);background:var(--surface-solid);border:1px solid var(--g-edge);border-radius:0 0 17px 17px;box-shadow:var(--shadow-modal);}
+  .pcard.lux.more-r .more{left:auto;right:-1px;}
+}
+/* phones and tablets: an opened card takes the full row so the details have room */
+@media (max-width:1023px){
+  .pgrid:not(.list) .pcard.lux.open{grid-column:1/-1;}
+  .pgrid:not(.list) .pcard.lux.open .ph{aspect-ratio:4/3;}
+  .pgrid:not(.list) .pcard.lux.open .ph[data-fit="cover"] img{object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28));}
+  .pgrid:not(.list) .pcard.lux.open .ph[data-fit="cover"]::before{display:block;}
+}
+
+/* 3D: lift, tilt and glare (mouse devices only) */
+.pcard .glare{display:none;}
+@media (hover:hover) and (pointer:fine){
+  .pgrid:not(.list) .pcard.lux{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .18s ease-out,box-shadow .25s ease;will-change:transform;}
+  .pgrid:not(.list) .pcard.lux.tilt{--ty:-5px;box-shadow:0 22px 44px rgba(15,28,48,.20),0 4px 10px rgba(15,28,48,.10),inset 0 1px 0 rgba(255,255,255,.95);}
+  :root[data-theme="dark"] .pgrid:not(.list) .pcard.lux.tilt{box-shadow:0 26px 54px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);}
+  .pgrid:not(.list) .pcard.lux .glare{display:block;position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .2s;
+    background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.30),rgba(255,255,255,0) 55%);}
+  .pgrid:not(.list) .pcard.lux.tilt .glare{opacity:1;}
+  .pgrid:not(.list) .pcard.lux.open{transform:none !important;}
+}
+@media (prefers-reduced-motion:reduce){.pcard.lux{transform:none !important;transition:none !important;}}
+
+/* skeletons (same shape as the real card) */
+.pgrid .pcard.sk{border-radius:18px;}
+.pgrid:not(.list) .pcard.sk .ph{aspect-ratio:4/5;}
+.pgrid .pcard.sk .l3{height:var(--barh);}
+
+/* LIST VIEW: photo on one side, every detail on the other */
+.pgrid.list .pcard.lux{display:grid;grid-template-columns:116px minmax(0,1fr) auto;grid-template-areas:"ph info bar" "ph more more";grid-template-rows:auto 1fr;}
+@media (min-width:600px){.pgrid.list .pcard.lux{grid-template-columns:160px minmax(0,1fr) auto;}}
+@media (min-width:1024px){.pgrid.list .pcard.lux{grid-template-columns:clamp(150px,34%,210px) minmax(0,1fr) auto;}}
+.pgrid.list .pcard.lux .ph{grid-area:ph;aspect-ratio:auto;height:100%;min-height:160px;border-radius:17px 0 0 17px;}
+[dir="rtl"] .pgrid.list .pcard.lux .ph{border-radius:0 17px 17px 0;}
+.pgrid.list .pcard.lux .ph::after{display:none;}
+.pgrid.list .pcard.lux .info{grid-area:info;position:static;z-index:auto;height:auto;margin:0;padding:12px 6px 4px 14px;display:block;pointer-events:auto;color:var(--text);}
+[dir="rtl"] .pgrid.list .pcard.lux .info{padding:12px 14px 4px 6px;}
+.pgrid.list .pcard.lux .nm{color:var(--text);text-shadow:none;font-size:15px;line-height:20px;}
+.pgrid.list .pcard.lux .nm .ty{color:var(--muted);}
+.pgrid.list .pcard.lux .veh{color:var(--text);text-shadow:none;}
+.pgrid.list .pcard.lux .mt{color:var(--muted);text-shadow:none;}
+.pgrid.list .pcard.lux .bar{grid-area:bar;flex-direction:column;align-items:stretch;height:auto;padding:10px 10px 0 0;}
+[dir="rtl"] .pgrid.list .pcard.lux .bar{padding:10px 0 0 10px;}
+.pgrid.list .pcard.lux .bar .xp{display:none;}
+.pgrid.list .pcard.lux .bar{border-top:0;gap:6px;}
+.pgrid.list .pcard.lux .bar button{flex:none;width:36px;height:34px;border-radius:10px;background-image:none;}
+.pgrid.list .pcard.lux .bar .edit,.pgrid.list .pcard.lux .bar .del{border-radius:10px;}
+.pgrid.list .pcard.lux .pa{width:26px;height:26px;}
+.pgrid.list .pcard.lux .pa svg{width:14px;height:14px;}
+.pgrid.list .pcard.lux .more{grid-area:more;display:block;position:static;width:auto;border:0;border-radius:0;box-shadow:none;background:none;padding:0 14px 12px;align-self:start;}
+.pgrid.list .pcard.lux dl{gap:6px 12px;margin:0 0 10px;padding-top:8px;border-top:1px solid var(--g-edge);}
+.pgrid.list .pcard.lux dt{font-size:11.5px;line-height:15px;} .pgrid.list .pcard.lux dd{font-size:13px;line-height:18px;}
+.pgrid.list .pcard.lux .stepper button{width:36px;height:36px;} .pgrid.list .pcard.lux .stepper .v{min-width:32px;font-size:15px;}
+.pgrid.list .pcard.lux .qrow .btn{min-height:36px;height:36px;font-size:14px;}
+.pgrid.list .pcard.lux .mv{margin-bottom:8px;padding-top:6px;} .pgrid.list .pcard.lux .mvl{font-size:12px;line-height:16px;}
+.pgrid.list .pcard.sk{display:block;} .pgrid.list .pcard.sk .ph{height:90px;min-height:0;aspect-ratio:auto;border-radius:17px 17px 0 0;}
 
 </style>
 </head>
@@ -1584,27 +1660,33 @@ function photoArea(p, small) {
     (n > 1 && !small ? '<button class="pa l" data-act="prev" aria-label="Previous photo">' + icon("chevl") + '</button><button class="pa r" data-act="next" aria-label="Next photo">' + icon("chevr") + "</button>" : "") +
     (n > 1 ? '<span class="cnt">1 / ' + n + "</span>" : "") + qtyBadge(p) + "</div>";
 }
+/* Two short info lines for the premium card: vehicle + year, then position / direction / location / notes */
+function partLines(p) {
+  const ok = (v) => v !== null && v !== undefined && v !== "";
+  return { v: [p.make, p.model, p.year].filter(ok).join(" - "), m: [p.position, p.direction, p.location, p.notes].filter(ok).join(" - ") };
+}
 /* opts.small = compact card for the Home row: no expand section */
 function cardHTML(p, opts) {
   opts = opts || {};
   PARTS.set(p.id, p);
   const sum = partSummary(p), ttl = p.name + (p.type ? " - " + p.type : "");
-  let h = '<article class="pcard' + (opts.small ? " small" : "") + '" data-id="' + esc(p.id) + '" data-i="0">' + photoArea(p, opts.small) +
+  const ln = partLines(p);
+  let h = '<article class="pcard' + (opts.small ? " small" : " lux") + '" data-id="' + esc(p.id) + '" data-i="0">' + photoArea(p, opts.small) +
     '<div class="info"><div class="txt"><div class="nm" title="' + esc(ttl) + '">' + esc(p.name) + (p.type ? ' <span class="ty">- ' + esc(p.type) + "</span>" : "") + '</div>' +
-    (opts.small ? '<div class="sm" title="' + esc(sum) + '">' + esc(sum || " ") + "</div>" : '<div class="veh" title="' + esc(sum) + '">' + esc(sum || " ") + "</div>") + "</div>" +
-    (opts.small ? "" : '<div class="acts"><button class="edit" data-act="edit" aria-label="Edit part">' + icon("pencil", 14) + '</button><button class="del" data-act="delete" aria-label="Delete part">' + icon("trash", 14) + "</button></div>") + "</div>";
+    (opts.small ? '<div class="sm" title="' + esc(sum) + '">' + esc(sum || " ") + "</div>" :
+      (ln.v ? '<div class="veh" title="' + esc(sum) + '">' + esc(ln.v) + "</div>" : "") + (ln.m ? '<div class="mt" title="' + esc(sum) + '">' + esc(ln.m) + "</div>" : "")) + "</div></div>";
   if (!opts.small) {
     const rows = [["Part type", p.type], ["Make", p.make], ["Model", p.model], ["Year", p.year || ""], ["Quantity", fmtNum(p.quantity)], ["Position", p.position], ["Direction", p.direction], ["Location", p.location], ["Barcode", p.barcode]];
     let dl = rows.filter((r) => r[1] !== "" && r[1] != null).map((r) => "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("");
     if (p.notes) dl += '<div class="full"><dt>Notes</dt><dd>' + esc(p.notes) + "</dd></div>";
     customRows(p).forEach((c) => { dl += "<div><dt>" + esc(c.label) + "</dt><dd>" + esc(c.value) + "</dd></div>"; });
     dl += '<div class="mvby" hidden><dt>Added by</dt><dd></dd></div>';
-    h += '<button class="xp" data-act="expand" aria-expanded="false" aria-label="Show details">' + icon("chevd") + "</button>" +
+    h += '<div class="bar"><button class="edit" data-act="edit" aria-label="Edit part">' + icon("pencil", 16) + '</button><button class="xp" data-act="expand" aria-expanded="false" aria-label="Show details">' + icon("chevd", 20) + '</button><button class="del" data-act="delete" aria-label="Delete part">' + icon("trash", 16) + "</button></div>" +
       '<div class="more"><dl>' + dl + '</dl><div class="mv" hidden></div><div class="qrow"><div class="stepper"><button data-act="dec" aria-label="Decrease quantity">' + icon("minus") +
       '</button><span class="v">' + fmtNum(p.quantity) + '</span><button data-act="inc" aria-label="Increase quantity">' + icon("plus") + '</button></div>' +
       '<button class="btn" data-act="consume">Consume</button></div></div>';
   }
-  return h + "</article>";
+  return h + (opts.small ? "" : '<span class="glare" aria-hidden="true"></span>') + "</article>";
 }
 
 /* ===== JS 11b. PART MOVEMENTS (who added / took, how many, when) shown inside each Parts card ===== */
@@ -1678,11 +1760,18 @@ function skeletonCard() {
   return '<div class="pcard sk"><div class="ph"><div class="skel ph-sk"></div></div><div class="skel l1"></div><div class="skel l2"></div><div class="skel l3"></div></div>';
 }
 /* Attach load/error handling to every card photo inside root (lazy-load skeleton, broken image fallback) */
+/* Photo close to the frame shape -> fill it (small crop, full photo opens on tap). Otherwise keep it whole on a blurred copy of itself. */
+function fitPhoto(box, img) {
+  const w = img.naturalWidth, h = img.naturalHeight, bw = box.clientWidth, bh = box.clientHeight;
+  if (!w || !h || !bw || !bh) return;
+  box.dataset.fit = Math.abs((w / h) / (bw / bh) - 1) <= 0.15 ? "cover" : "contain";
+}
 function hydrateCards(root) {
   hydrateMoves(root);
   root.querySelectorAll(".ph[data-ph] img").forEach((img) => {
     const box = img.parentNode;
-    const ok = () => box.classList.add("loaded");
+    box.style.setProperty("--bgimg", 'url("' + String(img.getAttribute("src") || "").replace(/"/g, "%22") + '")');
+    const ok = () => { box.classList.add("loaded"); fitPhoto(box, img); };
     const bad = () => { box.classList.add("loaded"); img.style.display = "none"; if (!box.querySelector(".nophoto")) box.insertAdjacentHTML("afterbegin", '<div class="nophoto">' + icon("camera") + "</div>"); };
     img.addEventListener("load", ok); img.addEventListener("error", bad);
     if (img.complete && img.naturalWidth) ok();
@@ -1697,6 +1786,7 @@ function setCardPhoto(card, i) {
   const box = card.querySelector(".ph"), img = box.querySelector("img");
   box.classList.remove("loaded"); img.style.display = ""; const nb = box.querySelector(".nophoto"); if (nb) nb.remove();
   img.src = p.photos[i];
+  box.style.setProperty("--bgimg", 'url("' + String(p.photos[i]).replace(/"/g, "%22") + '")');
   const c = box.querySelector(".cnt"); if (c) c.textContent = (i + 1) + " / " + n;
 }
 /* One delegated handler set per container (grid, Home row...) */
@@ -1742,7 +1832,7 @@ function wireCards(root) {
     if (act === "photo") { if (!swiped) openViewer(p, Number(card.dataset.i) || 0); }
     else if (act === "prev") setCardPhoto(card, Number(card.dataset.i) - 1);
     else if (act === "next") setCardPhoto(card, Number(card.dataset.i) + 1);
-    else if (act === "expand") { const o = card.classList.toggle("open"); b.setAttribute("aria-expanded", o ? "true" : "false"); b.setAttribute("aria-label", o ? "Hide details" : "Show details"); }
+    else if (act === "expand") { const o = card.classList.toggle("open"); if (o) { const rr = card.getBoundingClientRect(); card.classList.toggle("more-r", rr.left + Math.max(rr.width, 300) > window.innerWidth - 12); } b.setAttribute("aria-expanded", o ? "true" : "false"); b.setAttribute("aria-label", o ? "Hide details" : "Show details"); }
     else if (act === "mvall") toggleMoves(card);
     else if (act === "edit") openEditPart(p);
     else if (act === "delete") deletePartQuick(p);
@@ -2292,7 +2382,7 @@ function replaceCards(np) {
     const t = document.createElement("template");
     t.innerHTML = cardHTML(np, { small: c.classList.contains("small") });
     const n = t.content.firstElementChild;
-    if (c.classList.contains("open")) { n.classList.add("open"); const x = n.querySelector('[data-act="expand"]'); if (x) x.setAttribute("aria-expanded", "true"); }
+    if (c.classList.contains("more-r")) n.classList.add("more-r"); if (c.classList.contains("open")) { n.classList.add("open"); const x = n.querySelector('[data-act="expand"]'); if (x) x.setAttribute("aria-expanded", "true"); }
     hydrateCards(n); c.replaceWith(n);
   });
   homeSoon();
@@ -4189,6 +4279,29 @@ function start() {
   boot();
 }
 start();
+
+/* ===== 3D tilt on the Parts grid (mouse only; off on touch, reduced motion, list view and open cards) ===== */
+(function () {
+  if (!window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  var cur = null, raf = 0, lx = 0, ly = 0;
+  function reset(c) { if (!c) return; c.classList.remove("tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
+  document.addEventListener("pointermove", function (e) {
+    var c = e.target.closest && e.target.closest(".pgrid:not(.list) .pcard.lux:not(.open)");
+    if (cur && cur !== c) { reset(cur); cur = null; }
+    if (!c) return;
+    cur = c; lx = e.clientX; ly = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0; if (!cur) return;
+      var r = cur.getBoundingClientRect(), x = (lx - r.left) / r.width, y = (ly - r.top) / r.height;
+      cur.classList.add("tilt");
+      cur.style.setProperty("--ry", ((x - .5) * 8).toFixed(2) + "deg"); cur.style.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg");
+      cur.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); cur.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    });
+  }, { passive: true });
+  document.addEventListener("pointerleave", function () { reset(cur); cur = null; }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".pcard .xp")) { reset(cur); cur = null; } }, true);
+})();
 </script>
 
 
