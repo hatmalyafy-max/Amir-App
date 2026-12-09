@@ -937,6 +937,73 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
 .pgrid.big .pcard.lux{grid-template-areas:"ph" "nm" "veh" "mt" "pn" "bc" "bar";grid-template-rows:auto auto auto auto auto auto 1fr;}
 .pgrid.big .pcard.lux .pnw{grid-area:pn;margin:8px 18px 0;}
 }
+
+/* ===== CSS HOME HERO: shortcuts, stock ring, AI confidence capsules ===== */
+:root{--hv-sd:rgba(150,170,196,.55);--hv-sl:rgba(255,255,255,.95);--hv-track:rgba(15,28,48,.055);--hv-ring-bg:rgba(15,28,48,.075);--hv-g1:#5FE0B0;--hv-g2:#00875A;
+  --hv-ok1:#6BE8B0;--hv-ok2:#12A06A;--hv-ck1:#FFC371;--hv-ck2:#FF8E53;--hv-wk1:#FF7EB3;--hv-wk2:#FF4D79;--hv-nr1:#A58BFF;--hv-nr2:#6C47FF;}
+:root[data-theme="dark"]{--hv-sd:rgba(0,0,0,.55);--hv-sl:rgba(255,255,255,.045);--hv-track:rgba(0,0,0,.30);--hv-ring-bg:rgba(255,255,255,.08);--hv-g1:#B6E8F8;--hv-g2:#3FA9D6;}
+.hv{display:grid;gap:14px;margin-bottom:24px;}
+.hv-qa{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (min-width:1024px){.hv-qa{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}}
+.hv-a,.hv-card{border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-glass);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);}
+.hv-a{position:relative;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:64px;padding:10px;border-radius:calc(var(--r-card) + 4px);color:var(--text);text-decoration:none;text-align:start;cursor:pointer;overflow:hidden;transition:transform .2s ease,background .2s ease,box-shadow .2s ease;}
+.hv-a:hover{transform:translateY(-2px);background:var(--surface-hover);}
+.hv-a:active{transform:translateY(0) scale(.99);}
+.hv-ico{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;color:var(--accent);background:linear-gradient(145deg,var(--surface-hover),var(--accent-12));box-shadow:3px 3px 8px var(--hv-sd),-3px -3px 8px var(--hv-sl);}
+.hv-t{min-width:0;}
+.hv-t b{display:block;font-size:14px;line-height:20px;font-weight:600;}
+@media (min-width:1024px){.hv-t b{font-size:15px;}}
+.hv-t i{display:none;font-style:normal;font-size:12px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hv-go{display:none;margin-inline-start:auto;color:var(--muted);opacity:.55;transition:transform .2s ease,opacity .2s ease;}
+@media (min-width:1024px){
+  .hv-a{gap:12px;min-height:72px;padding:12px 14px;}
+  .hv-ico{width:44px;height:44px;}
+  .hv-t i{display:block;} .hv-go{display:block;}
+  .hv-a:hover .hv-go{opacity:1;transform:translateX(3px);} [dir="rtl"] .hv-a:hover .hv-go{transform:translateX(-3px);}
+}
+.hv-grid{display:grid;gap:14px;}
+@media (min-width:1024px){.hv-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);}.hv-grid.noai{grid-template-columns:minmax(0,1fr);}}
+.hv-card{min-width:0;padding:18px;border-radius:calc(var(--r-card) + 8px);}
+.hv-card[hidden]{display:none;}
+.hv-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;}
+.hv-hd h2{margin:0;font-size:17px;line-height:24px;font-weight:600;}
+.hv-hd p{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--muted);}
+.hv-pill{display:inline-flex;align-items:center;gap:6px;flex:none;padding:4px 10px;border-radius:999px;font-size:11px;line-height:16px;font-weight:600;color:var(--accent);background:var(--accent-12);box-shadow:inset 1px 1px 3px rgba(0,0,0,.07);}
+.hv-pill svg{width:13px;height:13px;}
+.hv-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:hvPulse 2.2s ease-in-out infinite;}
+@keyframes hvPulse{0%,100%{box-shadow:0 0 0 0 var(--ring);}50%{box-shadow:0 0 0 6px rgba(0,0,0,0);}}
+.hv-body{display:grid;gap:20px;align-items:center;}
+@media (min-width:640px){.hv-body{grid-template-columns:auto minmax(0,1fr);gap:26px;}}
+.hv-ring{position:relative;display:grid;place-items:center;width:156px;height:156px;margin:0 auto;border-radius:50%;background:linear-gradient(145deg,var(--surface-hover),var(--hv-track));box-shadow:10px 10px 22px var(--hv-sd),-10px -10px 22px var(--hv-sl);}
+.hv-ring svg{width:138px;height:138px;transform:rotate(-90deg);overflow:visible;}
+.hv-arc{transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 5px var(--hv-g1));}
+.hv-rin{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;background:linear-gradient(145deg,var(--hv-track),var(--surface-hover));box-shadow:inset 4px 4px 9px var(--hv-sd),inset -4px -4px 9px var(--hv-sl);text-align:center;}
+.hv-rin b{font-size:26px;line-height:30px;font-weight:700;font-variant-numeric:tabular-nums;}
+.hv-rin span{max-width:78px;font-size:10px;line-height:12px;font-weight:500;color:var(--muted);}
+.hv-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0;}
+.hv-tile{display:block;min-width:0;padding:12px 14px;border-radius:16px;border:1px solid var(--border);color:var(--text);text-align:start;font:inherit;background:linear-gradient(145deg,var(--surface-hover),var(--surface));box-shadow:4px 4px 10px var(--hv-sd),-4px -4px 10px var(--hv-sl);}
+button.hv-tile{cursor:pointer;transition:transform .18s ease;} button.hv-tile:hover{transform:translateY(-2px);}
+.hv-tile.wide{grid-column:1 / -1;}
+.hv-tl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:16px;font-weight:500;color:var(--muted);}
+.hv-tl svg{width:16px;height:16px;color:var(--accent);flex:none;}
+.hv-tile.warn .hv-tl svg{color:var(--warning);}
+.hv-tv{margin-top:4px;font-size:24px;line-height:30px;font-weight:700;font-variant-numeric:tabular-nums;}
+.hv-tile.warn .hv-tv{color:var(--warning);}
+.hv-tx:empty{display:none;}
+.hv-tx{min-height:16px;font-size:11px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.hv.ld .hv-tv{opacity:.3;}
+.hv-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:2px;}
+.hv-bar{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;}
+.hv-track{display:flex;align-items:flex-end;width:36px;height:140px;padding:4px;border-radius:999px;background:var(--hv-track);box-shadow:inset 3px 3px 7px var(--hv-sd),inset -3px -3px 7px var(--hv-sl);}
+.hv-fill{width:100%;height:0;border-radius:999px;transition:height 1.2s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s);}
+.hv-fill.ok{background:linear-gradient(180deg,var(--hv-ok1),var(--hv-ok2));box-shadow:0 4px 12px rgba(18,160,106,.38);}
+.hv-fill.chk{background:linear-gradient(180deg,var(--hv-ck1),var(--hv-ck2));box-shadow:0 4px 12px rgba(255,142,83,.38);}
+.hv-fill.weak{background:linear-gradient(180deg,var(--hv-wk1),var(--hv-wk2));box-shadow:0 4px 12px rgba(255,77,121,.36);}
+.hv-fill.nr{background:linear-gradient(180deg,var(--hv-nr1),var(--hv-nr2));box-shadow:0 4px 12px rgba(108,71,255,.34);}
+.hv-bar:hover .hv-fill{filter:brightness(1.1);}
+.hv-bn{font-size:17px;line-height:20px;font-weight:700;font-variant-numeric:tabular-nums;}
+.hv-bl{font-size:12px;line-height:16px;font-weight:500;text-align:center;}
+.hv-bp{font-size:11px;line-height:14px;color:var(--muted);font-variant-numeric:tabular-nums;}
 </style>
 </head>
 <body class="guest">
@@ -3581,6 +3648,73 @@ async function openEditPart(p) {
   });
 }
 
+/* ===== JS 13g0. HOME HERO HELPERS (stock ring, AI confidence capsules, count-up) ===== */
+(function () {
+  const add = { "Stock overview": "نظرة على المخزون", "Healthy stock": "مخزون سليم", "Live": "مباشر", "Register a new part": "سجّل قطعة جديدة", "Take a part out": "اصرف من المخزون",
+    "By name or number": "بالاسم أو الرقم", "Stock and activity": "المخزون والنشاط", "AI reading confidence": "ثقة قراءة الذكاء الاصطناعي", "Not read": "لم تُقرأ" };
+  Object.keys(add).forEach((k) => { if (!(k in DICT)) DICT[k] = add[k]; });
+  RX.push([/^(\S+) of (\S+) part types well stocked$/, (m) => m[1] + " من " + m[2] + " نوع قطعة بمخزون جيد"]);
+  RX.push([/^(\S+) of (\S+) parts read$/, (m) => "تمت قراءة " + m[1] + " من " + m[2] + " قطعة"]);
+})();
+const HV = { aiTok: 0 };
+const hvReduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches);
+const hvTwice = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+/* Counts a number up (or down) from what the element shows now; the very first value counts up from 0 */
+function hvCount(el, to, fmt) {
+  if (!el) return;
+  to = Number(to) || 0;
+  const from = Number(el.dataset.v || 0), f = fmt || fmtNum;
+  el.dataset.v = String(to);
+  if (hvReduced() || from === to) { el.textContent = f(to); return; }
+  const t0 = performance.now(), dur = 1200;
+  const step = (now) => {
+    if (!el.isConnected || el.dataset.v !== String(to)) return;
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = f(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function hvRing(frac) {
+  const arc = $("#hvArc"); if (!arc) return;
+  const f = Math.max(0, Math.min(1, frac || 0));
+  hvTwice(() => { arc.style.strokeDashoffset = String(301.59 * (1 - f)); });
+  hvCount($("#hvPct"), Math.round(f * 100), (n) => n + "%");
+}
+const hvTilesHTML = () => {
+  const t = (id, l, ic) => '<div class="hv-tile"><div class="hv-tl"><span>' + l + "</span>" + icon(ic) + '</div><div class="hv-tv" id="' + id + '">–</div><div class="hv-tx" id="' + id + 'X"></div></div>';
+  return t("hvTypes", "Part Types", "parts") + t("hvUnits", "Total Units", "reports") + t("hvAdded", "Added Today", "plus") + t("hvCons", "Consumed Today", "minus") +
+    '<button type="button" class="hv-tile wide" id="tileLow"><div class="hv-tl"><span>Low Stock</span>' + icon("alert") + '</div><div class="hv-tv" id="hvLow">–</div><div class="hv-tx" id="hvLowX"></div></button>';
+};
+function paintHomeAi(a) {
+  const card = $("#homeAi"); if (!card || !a) return;
+  card.hidden = false; const g = $("#hvGrid"); if (g) g.classList.remove("noai");
+  $("#hvAiSub").textContent = fmtNum(a.read) + " of " + fmtNum(a.total) + " parts read";
+  const total = Math.max(1, a.total), vals = [a.ok, a.chk, a.weak, Math.max(0, a.total - a.read)];
+  card.querySelectorAll(".hv-bar").forEach((b, i) => {
+    const n = vals[i], frac = n / total, f = b.querySelector(".hv-fill");
+    hvCount(b.querySelector(".hv-bn"), n);
+    b.querySelector(".hv-bp").textContent = Math.round(frac * 100) + "%";
+    hvTwice(() => { f.style.height = n ? Math.max(9, Math.round(frac * 100)) + "%" : "0%"; });
+  });
+}
+/* One result per part (the same pick AI Mode uses), grouped by the same confidence levels as the AI badge on the cards */
+async function loadHomeAi(total) {
+  const card = $("#homeAi"); if (!card || typeof sb === "undefined" || !sb) return;
+  const my = ++HV.aiTok;
+  const cached = cacheGet("qpx-cache-home-ai"); if (cached && !card.dataset.on) { card.dataset.on = "1"; paintHomeAi(Object.assign({}, cached, { total: total || cached.total })); }
+  try {
+    const rows = await fetchAll((a, b) => sb.from("ai_scan").select("part_id,status,provider,confidence").order("part_id").order("provider").order("model").range(a, b));
+    if (my !== HV.aiTok || !$("#homeAi")) return;
+    const by = new Map();
+    rows.forEach((r) => { const k = String(r.part_id); if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+    const a = { ok: 0, chk: 0, weak: 0, read: 0, total: total };
+    by.forEach((list) => { const r = aiPick(list); if (!r) return; a.read++; const lv = aiLevel(r); if (lv === "ok") a.ok++; else if (lv === "chk") a.chk++; else a.weak++; });
+    a.total = Math.max(total || 0, a.read);
+    cacheSet("qpx-cache-home-ai", a); card.dataset.on = "1"; paintHomeAi(a);
+  } catch (e) { /* no AI data (or no access): keep what is shown, or leave the card hidden */ }
+}
+
 /* ===== JS 13g. HOME PAGE ===== */
 const partRowHTML = (p) => '<button class="prow" data-id="' + esc(p.id) + '"><span class="th">' + (p.photos[0] ? '<img src="' + esc(p.photos[0]) + '" alt="" loading="lazy">' : icon("camera")) +
   '</span><span class="t"><b>' + esc(p.name) + "</b><i>" + esc([p.make, p.model, p.year].filter(Boolean).join(" ") || " ") + '</i></span><span class="chip ' + stockStatus(p.quantity) + ' tn">Qty ' + fmtNum(p.quantity) + "</span></button>";
@@ -3670,11 +3804,16 @@ function wireActRows(root) {
   });
 }
 function paintHome(h) {
-  const tile = (l, v, x, extra) => (extra ? '<button class="tile ' + extra.cls + '" id="' + extra.id + '">' : '<div class="tile">') + '<div class="tl">' + l + '</div><div class="tv">' + fmtNum(v) + '</div><div class="tx">' + x + "</div>" + (extra ? "</button>" : "</div>");
   const tiles = $("#homeTiles"); if (!tiles) return;
-  tiles.innerHTML = tile("Part Types", h.types, "") + tile("Total Units", h.units, "") + tile("Added Today", h.addedN, "+" + fmtNum(h.addedQ) + " units") +
-    tile("Consumed Today", h.consumedN, "-" + fmtNum(h.consumedQ) + " units") + tile("Low Stock", h.low, h.low ? "Tap to view" : "All good", { id: "tileLow", cls: h.low ? "warn" : "" });
-  $("#tileLow").addEventListener("click", openLowStock);
+  if (!$("#hvTypes")) tiles.innerHTML = hvTilesHTML(); /* rebuilt after a failed load */
+  const root = $("#hv"); if (root) root.classList.remove("ld");
+  hvCount($("#hvTypes"), h.types); hvCount($("#hvUnits"), h.units); hvCount($("#hvAdded"), h.addedN); hvCount($("#hvCons"), h.consumedN); hvCount($("#hvLow"), h.low);
+  $("#hvTypesX").textContent = ""; $("#hvUnitsX").textContent = "";
+  $("#hvAddedX").textContent = "+" + fmtNum(h.addedQ) + " units"; $("#hvConsX").textContent = "-" + fmtNum(h.consumedQ) + " units";
+  const low = $("#tileLow"); low.classList.toggle("warn", !!h.low); $("#hvLowX").textContent = h.low ? "Tap to view" : "All good";
+  if (!low.dataset.w) { low.dataset.w = "1"; low.addEventListener("click", openLowStock); }
+  const ok = Math.max(0, h.types - h.low); hvRing(h.types ? ok / h.types : 0);
+  $("#hvSub").textContent = fmtNum(ok) + " of " + fmtNum(h.types) + " part types well stocked";
   const parts = h.avail.map(rowToPart), row = $("#homeRow");
   row.innerHTML = parts.length ? parts.map((p) => cardHTML(p, { small: true })).join("") : '<div class="muted" style="font-size:14px;padding:8px 0">No parts in stock yet.</div>';
   hydrateCards(row);
@@ -3707,24 +3846,31 @@ async function loadHome() {
       addedN: tx.filter((t) => t.type === "add").length, addedQ: sum(tx, "add"), consumedN: tx.filter((t) => t.type === "consume").length, consumedQ: sum(tx, "consume"),
       avail: avail.data || [], recent: recent.data || [], recentParts };
     if (tok !== HOME.tok) return;
-    cacheSet("qpx-cache-home", h); paintHome(h);
+    cacheSet("qpx-cache-home", h); paintHome(h); loadHomeAi(h.types);
   } catch (e) {
     if (tok !== HOME.tok || !$("#homeTiles")) return;
     const c = cacheGet("qpx-cache-home");
-    if (c) { paintHome(c); toast("You are offline. Showing the last saved numbers.", true); }
+    if (c) { paintHome(c); loadHomeAi(c.types); toast("You are offline. Showing the last saved numbers.", true); }
     else { $("#homeTiles").innerHTML = '<div style="grid-column:1/-1">' + emptyState("wifioff", "Could not load Home", "Check your connection and try again.", '<button class="btn primary" id="homeRetry">Try again</button>') + "</div>"; $("#homeRetry").addEventListener("click", () => { renderHome($("#view")); }); }
   }
 }
 function renderHome(view) {
   const hr = new Date().getHours(), greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-  const sk = '<div class="tile"><div class="tl">' + skeleton(14, "60%") + '</div><div style="height:8px"></div>' + skeleton(28, "40%") + "</div>";
+  const A = (tag, href, ic, l, sub, id) => "<" + tag + ' class="hv-a"' + (href ? ' href="' + href + '"' : ' type="button"') + (id ? ' id="' + id + '"' : "") + '><span class="hv-ico">' + icon(ic, 22) + '</span><span class="hv-t"><b>' + l + "</b><i>" + sub + '</i></span><span class="hv-go">' + icon("chevr", 18) + "</span></" + tag + ">";
+  const bar = (cls, l) => '<div class="hv-bar"><div class="hv-track"><div class="hv-fill ' + cls + '" style="--d:' + ({ ok: 0, chk: .1, weak: .2, nr: .3 })[cls] + 's"></div></div><div class="hv-bn">0</div><div class="hv-bl">' + l + '</div><div class="hv-bp"></div></div>';
+  const ring = '<div class="hv-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="hvRingG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:var(--hv-g1)"></stop><stop offset="100%" style="stop-color:var(--hv-g2)"></stop></linearGradient></defs>' +
+    '<circle cx="60" cy="60" r="48" fill="none" style="stroke:var(--hv-ring-bg)" stroke-width="14"></circle>' +
+    '<circle class="hv-arc" id="hvArc" cx="60" cy="60" r="48" fill="none" stroke="url(#hvRingG)" stroke-width="14" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59"></circle></svg>' +
+    '<div class="hv-rin"><b id="hvPct">0%</b><span>Healthy stock</span></div></div>';
   view.innerHTML = '<div class="hhead"><h1>' + greet + ", " + esc(state.user ? state.user.username : "") + "</h1><p class=\"muted\">" +
     new Date().toLocaleDateString(dloc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "</p></div>" +
-    '<div class="qa"><a class="qa-i" href="#/add">' + icon("plus") + "<span>Add Part</span></a>" +
-    '<button class="qa-i" id="qaConsume">' + icon("minus") + "<span>Consume Part</span></button>" +
-    '<a class="qa-i" href="#/parts">' + icon("search") + "<span>Search Parts</span></a>" +
-    (isAdmin() ? '<a class="qa-i" href="#/reports">' + icon("reports") + "<span>Reports</span></a>" : "") + "</div>" +
-    '<div class="tiles" id="homeTiles">' + sk.repeat(5) + "</div>" +
+    '<section class="hv ld" id="hv"><nav class="hv-qa">' +
+    A("a", "#/add", "plus", "Add Part", "Register a new part") + A("button", "", "minus", "Consume Part", "Take a part out", "qaConsume") + A("a", "#/parts", "search", "Search Parts", "By name or number") +
+    (isAdmin() ? A("a", "#/reports", "reports", "Reports", "Stock and activity") : "") + "</nav>" +
+    '<div class="hv-grid noai" id="hvGrid"><div class="hv-card"><div class="hv-hd"><div><h2>Stock overview</h2><p id="hvSub">&nbsp;</p></div><span class="hv-pill"><i class="hv-dot"></i>Live</span></div>' +
+    '<div class="hv-body">' + ring + '<div class="hv-tiles" id="homeTiles">' + hvTilesHTML() + "</div></div></div>" +
+    '<div class="hv-card" id="homeAi" hidden><div class="hv-hd"><div><h2>AI reading confidence</h2><p id="hvAiSub">&nbsp;</p></div><span class="hv-pill">' + icon("sparkle") + "AI</span></div>" +
+    '<div class="hv-bars">' + bar("ok", "Confident") + bar("chk", "Check") + bar("weak", "Weak") + bar("nr", "Not read") + "</div></div></div></section>" +
     '<section><div class="sh"><h2>Available Parts</h2><a class="link" href="#/parts">View all</a></div><div class="hrow" id="homeRow">' + skeletonCard().replace("pcard sk", "pcard small sk").repeat(3) + "</div></section>" +
     '<section><div class="sh"><h2>Recent Activity</h2></div><div class="card actlist" id="homeAct"><div style="padding:16px">' + skeleton(40) + "</div></div></section>";
   $("#qaConsume").addEventListener("click", openConsumePicker);
