@@ -4947,17 +4947,26 @@ start();
 <!-- ===== QPX AI CHAT (robot assistant). Talks only to the edge function `ai-chat`. Edits go to ai_scan_edits after the employee approves in the chat. ===== -->
 <style>
 /* ===== CSS CHAT ===== */
-#qc-btn { position:fixed; z-index:32; inset-inline-end:16px; bottom:calc(var(--bnav-h) + 84px + env(safe-area-inset-bottom,0px)); width:56px; height:56px; padding:0; border-radius:50%;
-  border:1px solid var(--border-subtle); background:var(--surface-solid); box-shadow:var(--shadow-modal); display:grid; place-items:center; }
-#qc-btn .qr { width:40px; height:44px; }
+#qc-btn { position:fixed; z-index:32; inset-inline-end:16px; bottom:calc(var(--bnav-h) + 84px + env(safe-area-inset-bottom,0px)); width:66px; height:66px; padding:0; border-radius:50%; display:grid; place-items:center;
+  border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);
+  background:radial-gradient(circle at 30% 24%, color-mix(in srgb,var(--accent) 34%,var(--surface-solid)) 0%, color-mix(in srgb,var(--accent) 12%,var(--bg)) 52%, color-mix(in srgb,var(--accent) 30%,var(--bg)) 100%);
+  box-shadow:0 16px 26px -8px rgba(0,0,0,.4), 0 5px 10px rgba(0,0,0,.18), inset 0 3px 5px rgba(255,255,255,.55), inset 0 -7px 12px rgba(0,0,0,.2);
+  animation:qfloat 3.4s ease-in-out infinite; transition:translate .2s ease, box-shadow .2s ease, filter .2s ease; }
+#qc-btn::after { content:""; position:absolute; inset:auto 14% -16px 14%; height:10px; border-radius:50%; background:rgba(0,0,0,.3); filter:blur(5px); animation:qshadow 3.4s ease-in-out infinite; pointer-events:none; }
+:root[data-theme="dark"] #qc-btn { box-shadow:0 16px 26px -8px rgba(0,0,0,.7), 0 5px 10px rgba(0,0,0,.4), inset 0 3px 5px rgba(255,255,255,.22), inset 0 -7px 12px rgba(0,0,0,.4); }
+#qc-btn:hover { translate:0 -3px; filter:brightness(1.07); }
+#qc-btn:active { translate:0 2px; animation:none; filter:brightness(.96); }
+@keyframes qfloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@keyframes qshadow { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(.78); opacity:.6; } }
+#qc-btn .qr { width:48px; height:38px; position:relative; z-index:1; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 @media (min-width:1024px) { #qc-btn { bottom:24px; inset-inline-end:24px; } }
 body.guest #qc-btn, body.guest #qc, body.qc-open #qc-btn { display:none; }
 #qc { position:fixed; z-index:45; inset:auto 0 0 0; height:min(82dvh,680px); display:flex; flex-direction:column; background:var(--surface-solid); color:var(--text);
   border:1px solid var(--border-subtle); border-radius:20px 20px 0 0; box-shadow:var(--shadow-modal); transform:translateY(105%); visibility:hidden; transition:transform .25s ease, visibility .25s; }
 #qc.open { transform:none; visibility:visible; }
-@media (min-width:1024px) { #qc { inset:auto; inset-inline-end:24px; bottom:24px; width:400px; height:620px; border-radius:20px; } }
+@media (min-width:1024px) { #qc { inset:auto; inset-inline-end:24px; bottom:24px; width:400px; height:clamp(420px,50dvh,640px); border-radius:20px; } }
 .qc-h { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--border-subtle); }
-.qc-r { width:40px; height:44px; flex:none; }
+.qc-r { width:37px; height:56px; flex:none; }
 .qc-ht { flex:1; min-width:0; display:flex; flex-direction:column; line-height:18px; }
 .qc-ht b { font-size:15px; } .qc-ht span { font-size:12px; color:var(--muted); }
 .qc-l { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; overscroll-behavior:contain; }
@@ -4989,26 +4998,30 @@ body.guest #qc-btn, body.guest #qc, body.qc-open #qc-btn { display:none; }
 .qc-f .field { flex:1; min-width:0; }
 .qc-f .btn { width:44px; padding:0; }
 [dir="rtl"] .qc-f .btn svg { transform:scaleX(-1); }
-/* robot: Q = round head with gear ring, P = torso, X = the two diagonal arms */
+/* robot animations: idle bob + blink; searching = eyes scan, lens sways, X wheel turns, mic blinks; found = glow + lens hop; none = head tilts, mouth flat */
 .qr { overflow:visible; display:block; }
-.qr-all { transform-box:fill-box; transform-origin:50% 100%; animation:qrb 3.2s ease-in-out infinite; }
+.qr * { transform-box:fill-box; transform-origin:center; }
+.qr-all { animation:qrb 3.2s ease-in-out infinite; }
 @keyframes qrb { 50% { transform:translateY(-3px); } }
-.qr-eyes { transform-box:fill-box; transform-origin:center; animation:qrk 4.5s infinite; }
+.qr-eyes { animation:qrk 4.5s infinite; }
 @keyframes qrk { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
-.qr-gear, .qr-head { transform-box:fill-box; transform-origin:center; }
-.qr-arm { transform-box:fill-box; }
-.qr-arm.l { transform-origin:100% 0; } .qr-arm.r { transform-origin:0 0; }
-.qr.think .qr-gear { animation:qrg 1.6s linear infinite; }
-@keyframes qrg { to { transform:rotate(360deg); } }
+.qr .qr-head { transform-box:view-box; transform-origin:190px 150px; }
+.qr .qr-lens { transform-box:view-box; transform-origin:280px 240px; }
+.qr-ml { display:none; }
 .qr.think .qr-eyes { animation:qrs 1.1s ease-in-out infinite; }
 @keyframes qrs { 0%,100% { transform:translateX(-4px); } 50% { transform:translateX(4px); } }
-.qr.think .qr-arm.l { animation:qra .5s ease-in-out infinite alternate; }
-@keyframes qra { to { transform:rotate(14deg); } }
+.qr.think .qr-lens { animation:qrl .9s ease-in-out infinite alternate; }
+@keyframes qrl { from { transform:rotate(-14deg); } to { transform:rotate(14deg); } }
+.qr.think .qr-x { animation:qrg 1.2s linear infinite; }
+@keyframes qrg { to { transform:rotate(360deg); } }
+.qr.think .qr-bulb { animation:qrp .7s ease-in-out infinite alternate; }
+@keyframes qrp { to { opacity:.25; } }
 .qr.found .qr-head { filter:drop-shadow(0 0 5px var(--logo-accent)); }
-.qr.found .qr-arm.r { animation:qrw .45s ease-in-out 4; }
-@keyframes qrw { 50% { transform:rotate(-28deg); } }
-.qr.sad .qr-head { transform:rotate(-9deg); transform-origin:50% 100%; }
+.qr.found .qr-lens { animation:qrh .5s ease-in-out 3; }
+@keyframes qrh { 50% { transform:translateY(-10px); } }
+.qr.sad .qr-head { transform:rotate(-8deg); }
 .qr.sad .qr-eyes { animation:none; transform:translateY(4px) scaleY(.7); }
+.qr.sad .qr-mo { display:none; } .qr.sad .qr-ml { display:inline; }
 @media print { #qc, #qc-btn { display:none !important; } }
 </style>
 <script>
@@ -5020,14 +5033,29 @@ body.guest #qc-btn, body.guest #qc, body.qc-open #qc-btn { display:none; }
   const T = (en, a) => (ar() ? a : en);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const mk = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; };
-  const ROBOT = '<svg class="qr" viewBox="0 0 120 130" aria-hidden="true"><g class="qr-all">' +
-    '<g class="qr-arm l"><line x1="52" y1="86" x2="30" y2="106" stroke="var(--logo-main)" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="108" r="6" fill="var(--logo-accent)"/></g>' +
-    '<g class="qr-arm r"><line x1="86" y1="86" x2="108" y2="106" stroke="var(--logo-main)" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="108" r="6" fill="var(--logo-accent)"/></g>' +
-    '<rect x="52" y="72" width="11" height="44" rx="5.5" fill="var(--logo-main)"/><circle cx="70" cy="89" r="13" fill="none" stroke="var(--logo-main)" stroke-width="9"/>' +
-    '<g class="qr-head"><circle class="qr-gear" cx="60" cy="38" r="33" fill="none" stroke="var(--logo-main)" stroke-width="4" stroke-dasharray="7 5"/>' +
-    '<circle cx="60" cy="38" r="24" fill="var(--surface-solid)" stroke="var(--logo-main)" stroke-width="8"/>' +
-    '<g class="qr-eyes"><circle cx="51" cy="38" r="4.5" fill="var(--logo-accent)"/><circle cx="69" cy="38" r="4.5" fill="var(--logo-accent)"/></g>' +
-    '<line x1="77" y1="55" x2="87" y2="65" stroke="var(--logo-accent)" stroke-width="8" stroke-linecap="round"/></g></g></svg>';
+  const M = "var(--logo-main)", A = "var(--logo-accent)", SC = "var(--surface-solid)";
+  const NECK_FULL = '<rect x="182" y="140" width="16" height="48" rx="4" fill="' + M + '"/>';
+  const NECK_STUB = '<rect x="182" y="140" width="16" height="26" rx="4" fill="' + M + '"/>';
+  const BODY = '<line x1="190" y1="284" x2="190" y2="345" stroke="' + M + '" stroke-width="9" stroke-linecap="round"/>' +
+    '<circle cx="190" cy="345" r="44" fill="none" stroke="' + A + '" stroke-width="5" stroke-opacity=".6"/>' +
+    '<g class="qr-x"><line x1="167" y1="322" x2="213" y2="368" stroke="' + M + '" stroke-width="12" stroke-linecap="round"/><line x1="213" y1="322" x2="167" y2="368" stroke="' + M + '" stroke-width="12" stroke-linecap="round"/></g>' +
+    '<circle cx="190" cy="345" r="9" fill="' + A + '"/>' + NECK_FULL +
+    '<rect x="140" y="178" width="100" height="108" rx="36" fill="' + M + '"/><rect x="156" y="194" width="68" height="74" rx="24" fill="' + SC + '"/>' +
+    '<path d="M178 212 H196 a15 15 0 0 1 0 30 H178" fill="none" stroke="' + A + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><line x1="178" y1="212" x2="178" y2="254" stroke="' + A + '" stroke-width="9" stroke-linecap="round"/>' +
+    '<circle cx="94" cy="248" r="21" fill="' + M + '"/><circle cx="94" cy="248" r="7" fill="' + A + '"/>' +
+    '<g class="qr-lens"><circle cx="320" cy="196" r="26" fill="none" stroke="' + A + '" stroke-width="7"/><circle cx="320" cy="196" r="23" fill="' + A + '" fill-opacity=".14"/>' +
+    '<path d="M307 189 a15 15 0 0 1 11 -8" fill="none" stroke="' + A + '" stroke-width="4" stroke-linecap="round"/><line x1="301" y1="215" x2="287" y2="231" stroke="' + M + '" stroke-width="9" stroke-linecap="round"/></g>' +
+    '<circle cx="280" cy="240" r="21" fill="' + M + '"/><circle cx="280" cy="240" r="7" fill="' + A + '"/>';
+  /* Q = round head with a headset (the boom microphone is the Q tail), P = the chest emblem, X = the wheel */
+  const HEAD = '<g class="qr-head"><path d="M130 96 A60 60 0 0 1 250 96" fill="none" stroke="' + M + '" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="190" cy="100" r="46" fill="' + SC + '" stroke="' + M + '" stroke-width="11"/>' +
+    '<g class="qr-eyes"><rect x="165" y="84" width="14" height="24" rx="7" fill="' + A + '"/><rect x="201" y="84" width="14" height="24" rx="7" fill="' + A + '"/></g>' +
+    '<circle class="qr-mo" cx="190" cy="124" r="5" fill="none" stroke="' + A + '" stroke-width="4"/><path class="qr-ml" d="M181 125 H199" fill="none" stroke="' + A + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<rect x="121" y="80" width="19" height="40" rx="9.5" fill="' + A + '"/><rect x="240" y="80" width="19" height="40" rx="9.5" fill="' + A + '"/>' +
+    '<path d="M250 120 C256 156 232 156 216 132" fill="none" stroke="' + A + '" stroke-width="5" stroke-linecap="round"/><circle class="qr-bulb" cx="212" cy="127" r="7" fill="' + M + '"/></g>';
+  const svg = (w, h, x, y, inner) => '<svg class="qr" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true"><g transform="translate(-' + x + " -" + y + ')"><g class="qr-all">' + inner + "</g></g></svg>";
+  const ROBOT = svg(250, 380, 104, 28, BODY + HEAD);
+  const ROBOT_HEAD = svg(172, 135, 104, 34, NECK_STUB + HEAD);
   const IC_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const IC_SEND = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -5050,7 +5078,7 @@ body.guest #qc-btn, body.guest #qc, body.qc-open #qc-btn { display:none; }
   const fld = (k) => (FLD[k] ? T(FLD[k][0], FLD[k][1]) : k);
 
   /* ---- DOM ---- */
-  const btn = mk('<button id="qc-btn" type="button">' + ROBOT + "</button>");
+  const btn = mk('<button id="qc-btn" type="button">' + ROBOT_HEAD + "</button>");
   const panel = mk('<section id="qc" role="dialog" aria-modal="false" aria-labelledby="qc-t"><header class="qc-h"><span class="qc-r">' + ROBOT + '</span><div class="qc-ht"><b id="qc-t"></b><span id="qc-s"></span></div>' +
     '<button class="icon-btn" id="qc-x" type="button">' + IC_X + '</button></header><div class="qc-l" id="qc-l" aria-live="polite"></div>' +
     '<form class="qc-f" id="qc-f" autocomplete="off"><input class="field" id="qc-i" maxlength="500" dir="auto" enterkeyhint="send"><button class="btn primary" id="qc-send" type="submit">' + IC_SEND + "</button></form></section>");
