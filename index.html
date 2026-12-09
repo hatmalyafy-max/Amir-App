@@ -2377,12 +2377,15 @@ function hideTip() {
   if (TIP.el) { TIP.el.remove(); TIP.el = null; }
 }
 function showTip(card) {
-  const p = PARTS.get(card.dataset.id);
+  let p = PARTS.get(card.dataset.id), air = null;
   if (!p || !card.isConnected || card.classList.contains("open") || card.closest(".pgrid.list") || $("#layer").firstChild) return;
+  /* AI Mode card: show the same merged values the card shows (your AI edit, then the AI reading, then the original), plus the shared fields */
+  if (AIMODE.on && card.dataset.ai) { air = AIS.map.get(card.dataset.id); if (air) p = aiMerge(p, air, AIS.edits.get(card.dataset.id)).m; }
   const rows = [["Part type", p.type], ["Quantity", fmtNum(p.quantity)], ["Make", p.make], ["Model", p.model], ["Year", p.year || ""], ["Position", p.position], ["Direction", p.direction],
     ["Location", p.location], ["Part number", p.partNumber], ["Barcode", p.barcode], ["Notes", p.notes]].concat(customRows(p).map((c) => [c.label, c.value]));
   const el = document.createElement("div"); el.className = "ctip"; el.setAttribute("role", "tooltip");
-  el.innerHTML = '<div class="tn">' + esc(p.name) + "</div><dl>" + rows.filter((r) => r[1] !== "").map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>";
+  el.innerHTML = '<div class="tn">' + esc(p.name) + "</div><dl>" + rows.filter((r) => r[1] !== "").map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") +
+    (air ? "<dt>AI reading</dt><dd><span>" + (aiLevel(air) === "ok" ? "Confident" : aiLevel(air) === "chk" ? "Check" : "Weak") + "</span> <b>" + Math.round(Number(air.confidence) || 0) + "%</b></dd>" : "") + "</dl>";
   document.body.appendChild(el); TIP.el = el;
   const r = card.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
   let x = r.right + 8; if (x + w > vw - 8) x = r.left - w - 8; if (x < 8) x = Math.max(8, Math.min(vw - w - 8, r.left + 8));
