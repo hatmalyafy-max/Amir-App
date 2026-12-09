@@ -973,7 +973,8 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
 .hv-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:hvPulse 2.2s ease-in-out infinite;}
 @keyframes hvPulse{0%,100%{box-shadow:0 0 0 0 var(--ring);}50%{box-shadow:0 0 0 6px rgba(0,0,0,0);}}
 .hv-body{display:grid;gap:20px;align-items:center;}
-@media (min-width:640px){.hv-body{grid-template-columns:auto minmax(0,1fr);gap:26px;}}
+@media (min-width:640px){.hv-body{grid-template-columns:auto minmax(0,1fr);gap:26px;}.hv-body.noring{grid-template-columns:minmax(0,1fr);}}
+.hv-ring[hidden]{display:none;}
 .hv-ring{position:relative;display:grid;place-items:center;width:156px;height:156px;margin:0 auto;border-radius:50%;background:linear-gradient(145deg,var(--surface-hover),var(--hv-track));box-shadow:10px 10px 22px var(--hv-sd),-10px -10px 22px var(--hv-sl);}
 .hv-ring svg{width:138px;height:138px;transform:rotate(-90deg);overflow:visible;}
 .hv-arc{transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 5px var(--hv-g1));}
@@ -3650,10 +3651,9 @@ async function openEditPart(p) {
 
 /* ===== JS 13g0. HOME HERO HELPERS (stock ring, AI confidence capsules, count-up) ===== */
 (function () {
-  const add = { "Stock overview": "نظرة على المخزون", "Healthy stock": "مخزون سليم", "Live": "مباشر", "Register a new part": "سجّل قطعة جديدة", "Take a part out": "اصرف من المخزون",
+  const add = { "Stock overview": "نظرة على المخزون", "Reviewed by AI": "راجعها الذكاء الاصطناعي", "Stock at a glance": "المخزون بنظرة", "Live": "مباشر", "Register a new part": "سجّل قطعة جديدة", "Take a part out": "اصرف من المخزون",
     "By name or number": "بالاسم أو الرقم", "Stock and activity": "المخزون والنشاط", "AI reading confidence": "ثقة قراءة الذكاء الاصطناعي", "Not read": "لم تُقرأ" };
   Object.keys(add).forEach((k) => { if (!(k in DICT)) DICT[k] = add[k]; });
-  RX.push([/^(\S+) of (\S+) part types well stocked$/, (m) => m[1] + " من " + m[2] + " نوع قطعة بمخزون جيد"]);
   RX.push([/^(\S+) of (\S+) parts read$/, (m) => "تمت قراءة " + m[1] + " من " + m[2] + " قطعة"]);
 })();
 const HV = { aiTok: 0 };
@@ -3686,9 +3686,12 @@ const hvTilesHTML = () => {
   return t("hvTypes", "Part Types", "parts") + t("hvUnits", "Total Units", "reports") + t("hvAdded", "Added Today", "plus") + t("hvCons", "Consumed Today", "minus") +
     '<button type="button" class="hv-tile wide" id="tileLow"><div class="hv-tl"><span>Low Stock</span>' + icon("alert") + '</div><div class="hv-tv" id="hvLow">–</div><div class="hv-tx" id="hvLowX"></div></button>';
 };
+/* the ring needs AI data; without it (and nothing cached) the ring is hidden so the tiles use the full width */
+function setRingBox(on) { const r = $(".hv-ring"), b = $(".hv-body"); if (r) r.hidden = !on; if (b) b.classList.toggle("noring", !on); }
 function paintHomeAi(a) {
   const card = $("#homeAi"); if (!card || !a) return;
   card.hidden = false; const g = $("#hvGrid"); if (g) g.classList.remove("noai");
+  hvRing(a.total ? a.read / a.total : 0); setRingBox(true);
   $("#hvAiSub").textContent = fmtNum(a.read) + " of " + fmtNum(a.total) + " parts read";
   const total = Math.max(1, a.total), vals = [a.ok, a.chk, a.weak, Math.max(0, a.total - a.read)];
   card.querySelectorAll(".hv-bar").forEach((b, i) => {
@@ -3712,7 +3715,7 @@ async function loadHomeAi(total) {
     by.forEach((list) => { const r = aiPick(list); if (!r) return; a.read++; const lv = aiLevel(r); if (lv === "ok") a.ok++; else if (lv === "chk") a.chk++; else a.weak++; });
     a.total = Math.max(total || 0, a.read);
     cacheSet("qpx-cache-home-ai", a); card.dataset.on = "1"; paintHomeAi(a);
-  } catch (e) { /* no AI data (or no access): keep what is shown, or leave the card hidden */ }
+  } catch (e) { if (!card.dataset.on) setRingBox(false); /* no AI data (or no access): keep what is shown, or leave the card hidden */ }
 }
 
 /* ===== JS 13g. HOME PAGE ===== */
@@ -3812,8 +3815,6 @@ function paintHome(h) {
   $("#hvAddedX").textContent = "+" + fmtNum(h.addedQ) + " units"; $("#hvConsX").textContent = "-" + fmtNum(h.consumedQ) + " units";
   const low = $("#tileLow"); low.classList.toggle("warn", !!h.low); $("#hvLowX").textContent = h.low ? "Tap to view" : "All good";
   if (!low.dataset.w) { low.dataset.w = "1"; low.addEventListener("click", openLowStock); }
-  const ok = Math.max(0, h.types - h.low); hvRing(h.types ? ok / h.types : 0);
-  $("#hvSub").textContent = fmtNum(ok) + " of " + fmtNum(h.types) + " part types well stocked";
   const parts = h.avail.map(rowToPart), row = $("#homeRow");
   row.innerHTML = parts.length ? parts.map((p) => cardHTML(p, { small: true })).join("") : '<div class="muted" style="font-size:14px;padding:8px 0">No parts in stock yet.</div>';
   hydrateCards(row);
@@ -3861,13 +3862,13 @@ function renderHome(view) {
   const ring = '<div class="hv-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="hvRingG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:var(--hv-g1)"></stop><stop offset="100%" style="stop-color:var(--hv-g2)"></stop></linearGradient></defs>' +
     '<circle cx="60" cy="60" r="48" fill="none" style="stroke:var(--hv-ring-bg)" stroke-width="14"></circle>' +
     '<circle class="hv-arc" id="hvArc" cx="60" cy="60" r="48" fill="none" stroke="url(#hvRingG)" stroke-width="14" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59"></circle></svg>' +
-    '<div class="hv-rin"><b id="hvPct">0%</b><span>Healthy stock</span></div></div>';
+    '<div class="hv-rin"><b id="hvPct">0%</b><span>Reviewed by AI</span></div></div>';
   view.innerHTML = '<div class="hhead"><h1>' + greet + ", " + esc(state.user ? state.user.username : "") + "</h1><p class=\"muted\">" +
     new Date().toLocaleDateString(dloc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "</p></div>" +
     '<section class="hv ld" id="hv"><nav class="hv-qa">' +
     A("a", "#/add", "plus", "Add Part", "Register a new part") + A("button", "", "minus", "Consume Part", "Take a part out", "qaConsume") + A("a", "#/parts", "search", "Search Parts", "By name or number") +
     (isAdmin() ? A("a", "#/reports", "reports", "Reports", "Stock and activity") : "") + "</nav>" +
-    '<div class="hv-grid noai" id="hvGrid"><div class="hv-card"><div class="hv-hd"><div><h2>Stock overview</h2><p id="hvSub">&nbsp;</p></div><span class="hv-pill"><i class="hv-dot"></i>Live</span></div>' +
+    '<div class="hv-grid noai" id="hvGrid"><div class="hv-card"><div class="hv-hd"><div><h2>Stock overview</h2><p id="hvSub">Stock at a glance</p></div><span class="hv-pill"><i class="hv-dot"></i>Live</span></div>' +
     '<div class="hv-body">' + ring + '<div class="hv-tiles" id="homeTiles">' + hvTilesHTML() + "</div></div></div>" +
     '<div class="hv-card" id="homeAi" hidden><div class="hv-hd"><div><h2>AI reading confidence</h2><p id="hvAiSub">&nbsp;</p></div><span class="hv-pill">' + icon("sparkle") + "AI</span></div>" +
     '<div class="hv-bars">' + bar("ok", "Confident") + bar("chk", "Check") + bar("weak", "Weak") + bar("nr", "Not read") + "</div></div></div></section>" +
