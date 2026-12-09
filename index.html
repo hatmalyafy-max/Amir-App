@@ -139,6 +139,17 @@ body.guest .fab { display:none; }
   .sidebar .avatar { width:36px; height:36px; border-radius:9999px; background:var(--accent-12); color:var(--accent);
     display:flex; align-items:center; justify-content:center; font-weight:600; }
   .sidebar .ver { padding:8px; font-size:12px; line-height:16px; color:var(--muted); }
+  .sidebar .aisb { margin-top:auto; display:flex; flex-direction:column; gap:4px; padding-bottom:12px; }
+  .sidebar .aisb + .foot { margin-top:0; }
+  .sidebar .sbtn { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:6px 12px; border-radius:var(--r-btn); border:1px solid transparent; background:none; font:inherit; font-size:14px; font-weight:600; line-height:18px; color:var(--muted); text-align:start; cursor:pointer; }
+  .sidebar .sbtn:hover { background:var(--surface-hover); color:var(--text); }
+  .sidebar .sbtn.on { border-color:var(--accent); background:var(--accent-12); color:var(--accent); }
+  .sidebar .sbtn > span { flex:1; min-width:0; }
+  .sidebar .sbtn .sw { flex:none; width:34px; height:20px; border-radius:9999px; background:var(--border); position:relative; transition:background .15s; }
+  .sidebar .sbtn .sw::after { content:""; position:absolute; top:2px; inset-inline-start:2px; width:16px; height:16px; border-radius:9999px; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.3); transition:inset-inline-start .15s; }
+  .sidebar .sbtn.on .sw { background:var(--accent); }
+  .sidebar .sbtn.on .sw::after { inset-inline-start:16px; }
+  .sidebar .sbtn.dim { opacity:.55; }
   .main { margin-left:var(--sidebar-w); padding:0; }
   .topbar { display:flex; align-items:center; gap:16px; position:sticky; top:0; z-index:15; height:64px; padding:0 24px;
     background:var(--surface); border-bottom:1px solid var(--border); }
@@ -329,6 +340,14 @@ body.guest .offline { inset:0 0 auto 0; }
   border:1px solid var(--border); background:var(--surface); color:var(--text); }
 .vtog:hover { background:var(--surface-hover); }
 .vtog.on { border-color:var(--accent); background:var(--accent-12); color:var(--accent); }
+.ai-toggle.on { border-color:var(--accent); background:var(--accent-12); color:var(--accent); }
+.pcard .aib { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:2; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:9999px; background:rgba(8,14,22,.56); border:1px solid rgba(255,255,255,.18); color:#8FF0C4; pointer-events:none; }
+.pcard .aib svg { width:13px; height:13px; }
+.pcard .aib.chk { color:#FFD27A; } .pcard .aib.weak { color:#FFB4AB; }
+.pgrid.list .pcard .aib { display:none; }
+.pcard .aio { display:block; margin-top:2px; font-size:11px; line-height:15px; font-weight:400; color:var(--muted); }
+.pcard .aio i { font-style:normal; } .pcard .aio i::after { content:": "; }
+.pcard.aiwait { opacity:.55; transition:opacity .15s; }
 @media (min-width:1024px) { .vtog { width:36px; height:36px; } }
 
 
@@ -700,7 +719,6 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
 @media (min-width:600px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:14px;}}
 @media (min-width:1024px){.pgrid{gap:18px;}}
 .pgrid.list{grid-template-columns:1fr;gap:12px;}
-@media (min-width:1024px){.pgrid.list{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
 /* card */
 .pcard.lux{position:relative;overflow:visible;display:flex;flex-direction:column;border-radius:18px;background:var(--g-bg);border:1px solid var(--g-edge);box-shadow:var(--g-shadow);}
@@ -785,35 +803,140 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
 .pgrid:not(.list) .pcard.sk .ph{aspect-ratio:4/5;}
 .pgrid .pcard.sk .l3{height:var(--barh);}
 
-/* LIST VIEW: photo on one side, every detail on the other */
-.pgrid.list .pcard.lux{display:grid;grid-template-columns:116px minmax(0,1fr) auto;grid-template-areas:"ph info bar" "ph more more";grid-template-rows:auto 1fr;}
-@media (min-width:600px){.pgrid.list .pcard.lux{grid-template-columns:160px minmax(0,1fr) auto;}}
-@media (min-width:1024px){.pgrid.list .pcard.lux{grid-template-columns:clamp(150px,34%,210px) minmax(0,1fr) auto;}}
-.pgrid.list .pcard.lux .ph{grid-area:ph;aspect-ratio:auto;height:100%;min-height:160px;border-radius:17px 0 0 17px;}
-[dir="rtl"] .pgrid.list .pcard.lux .ph{border-radius:0 17px 17px 0;}
-.pgrid.list .pcard.lux .ph::after{display:none;}
-.pgrid.list .pcard.lux .info{grid-area:info;position:static;z-index:auto;height:auto;margin:0;padding:12px 6px 4px 14px;display:block;pointer-events:auto;color:var(--text);}
-[dir="rtl"] .pgrid.list .pcard.lux .info{padding:12px 14px 4px 6px;}
-.pgrid.list .pcard.lux .nm{color:var(--text);text-shadow:none;font-size:15px;line-height:20px;}
-.pgrid.list .pcard.lux .nm .ty{color:var(--muted);}
-.pgrid.list .pcard.lux .veh{color:var(--text);text-shadow:none;}
-.pgrid.list .pcard.lux .mt{color:var(--muted);text-shadow:none;}
-.pgrid.list .pcard.lux .bar{grid-area:bar;flex-direction:column;align-items:stretch;height:auto;padding:10px 10px 0 0;}
-[dir="rtl"] .pgrid.list .pcard.lux .bar{padding:10px 0 0 10px;}
-.pgrid.list .pcard.lux .bar .xp{display:none;}
-.pgrid.list .pcard.lux .bar{border-top:0;gap:6px;}
-.pgrid.list .pcard.lux .bar button{flex:none;width:36px;height:34px;border-radius:10px;background-image:none;}
-.pgrid.list .pcard.lux .bar .edit,.pgrid.list .pcard.lux .bar .del{border-radius:10px;}
-.pgrid.list .pcard.lux .pa{width:26px;height:26px;}
-.pgrid.list .pcard.lux .pa svg{width:14px;height:14px;}
-.pgrid.list .pcard.lux .more{grid-area:more;display:block;position:static;width:auto;border:0;border-radius:0;box-shadow:none;background:none;padding:0 14px 12px;align-self:start;}
-.pgrid.list .pcard.lux dl{gap:6px 12px;margin:0 0 10px;padding-top:8px;border-top:1px solid var(--g-edge);}
-.pgrid.list .pcard.lux dt{font-size:11.5px;line-height:15px;} .pgrid.list .pcard.lux dd{font-size:13px;line-height:18px;}
-.pgrid.list .pcard.lux .stepper button{width:36px;height:36px;} .pgrid.list .pcard.lux .stepper .v{min-width:32px;font-size:15px;}
-.pgrid.list .pcard.lux .qrow .btn{min-height:36px;height:36px;font-size:14px;}
-.pgrid.list .pcard.lux .mv{margin-bottom:8px;padding-top:6px;} .pgrid.list .pcard.lux .mvl{font-size:12px;line-height:16px;}
-.pgrid.list .pcard.sk{display:block;} .pgrid.list .pcard.sk .ph{height:90px;min-height:0;aspect-ratio:auto;border-radius:17px 17px 0 0;}
+/* LIST VIEW: compact rows on phones, a clean table on desktop. Tap a row to open its details. */
+.lhead{display:none;}
+.pcard .rq,.pcard .cc{display:none;}
+.pgrid.list{grid-template-columns:1fr;gap:8px;}
+@media (min-width:700px) and (max-width:1023px){.pgrid.list{grid-template-columns:repeat(2,minmax(0,1fr));}.pgrid.list .pcard.lux.open{grid-column:1/-1;}}
+.pgrid.list .pcard.lux{display:grid;grid-template-columns:72px minmax(0,1fr) auto 40px;grid-template-areas:"ph info rq xp" "more more more more" "edit edit del del";align-items:center;column-gap:12px;padding:8px;border-radius:16px;}
+.pgrid.list .pcard.lux .ph{grid-area:ph;width:72px;height:72px;min-height:0;aspect-ratio:auto;border-radius:12px;box-shadow:0 2px 8px rgba(15,28,48,.18);}
+.pgrid.list .pcard.lux .ph[data-ph]::before,.pgrid.list .pcard.lux .ph::after{display:none;}
+.pgrid.list .pcard.lux .ph img{object-fit:cover;object-position:center 45%;filter:none;}
+.pgrid.list .pcard.lux .ph .pa,.pgrid.list .pcard.lux .ph .cnt,.pgrid.list .pcard.lux .ph .qb{display:none;}
+.pgrid.list .pcard.lux .nophoto svg{width:24px;height:24px;}
+.pgrid.list .pcard.lux .info{grid-area:info;position:static;z-index:auto;height:auto;margin:0;padding:0;display:block;pointer-events:auto;color:var(--text);cursor:pointer;min-width:0;}
+.pgrid.list .pcard.lux .txt{display:block;width:auto;}
+.pgrid.list .pcard.lux .nm{font-size:15px;line-height:20px;color:var(--text);text-shadow:none;}
+.pgrid.list .pcard.lux .nm .ty{color:var(--muted);font-weight:500;}
+.pgrid.list .pcard.lux .veh{font-size:13px;line-height:18px;font-weight:500;color:var(--text);text-shadow:none;}
+.pgrid.list .pcard.lux .mt{font-size:12px;line-height:16px;color:var(--muted);text-shadow:none;}
+.pgrid.list .pcard.lux .veh:empty,.pgrid.list .pcard.lux .mt:empty{display:none;}
+/* quantity pill */
+.pgrid.list .pcard.lux .rq{display:inline-flex;grid-area:rq;align-items:center;height:26px;min-width:44px;justify-content:center;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--g-chip);border:1px solid var(--g-edge);cursor:pointer;white-space:nowrap;}
+.pgrid.list .pcard.lux .rq::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-end:6px;}
+.pgrid.list .pcard.lux .rq i{display:none;}
+.pgrid.list .pcard.lux .rq.ok{color:var(--accent);} .pgrid.list .pcard.lux .rq.low{color:var(--warning);} .pgrid.list .pcard.lux .rq.out{color:var(--danger);}
+/* arrow at the end of the row; edit/delete only appear once the row is open (no accidental taps while scrolling) */
+.pgrid.list .pcard.lux .bar{display:contents;}
+.pgrid.list .pcard.lux .bar button{flex:none;height:40px;border-radius:12px;background-image:none;}
+.pgrid.list .pcard.lux .bar .xp{grid-area:xp;width:40px;color:var(--ico);}
+.pgrid.list .pcard.lux .bar .edit,.pgrid.list .pcard.lux .bar .del{margin-top:6px;border:1px solid var(--g-edge);background:var(--g-chip);color:var(--ico);}
+.pgrid.list .pcard.lux .bar .edit{grid-area:edit;}
+.pgrid.list .pcard.lux .bar .del{grid-area:del;}
+.pgrid.list .pcard.lux .bar .edit svg,.pgrid.list .pcard.lux .bar .del svg{width:18px;height:18px;}
+.pgrid.list .pcard.lux:not(.open) .bar .edit,.pgrid.list .pcard.lux:not(.open) .bar .del{display:none;}
+/* details open inside the row */
+.pgrid.list .pcard.lux .more{grid-area:more;display:none;position:static;width:auto;border:0;border-top:1px solid var(--g-edge);border-radius:0;box-shadow:none;background:none;margin-top:8px;padding:12px 2px 4px;}
+.pgrid.list .pcard.lux.open .more{display:block;}
+@media (min-width:700px){.pgrid.list .pcard.lux dl{grid-template-columns:repeat(3,minmax(0,1fr));}}
+/* desktop table: separate columns, more of the part's information on every row */
+@media (min-width:1024px){
+  .lhead.on{display:grid;grid-template-columns:var(--lcols);column-gap:16px;padding:0 19px 0 17px;margin:0 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+  .lhead.on span{display:none;min-width:0;}
+  .lhead.on .h-ph,.lhead.on .h-nm,.lhead.on .h-qty,.lhead.on .h-xp{display:block;}
+  .pgrid.list{grid-template-columns:1fr;gap:8px;}
+  .pgrid.list .pcard.lux{grid-template-columns:var(--lcols);column-gap:16px;padding:8px 18px 8px 16px;transition:border-color .15s,box-shadow .2s;}
+  .pgrid.list .pcard.lux:hover{border-color:var(--accent);}
+  .pgrid.list .pcard.lux .ph{width:60px;height:60px;border-radius:11px;}
+  .pgrid.list .pcard.lux .info,.pgrid.list .pcard.lux .txt{display:contents;}
+  .pgrid.list .pcard.lux .veh,.pgrid.list .pcard.lux .mt{display:none !important;}
+  .pgrid.list .pcard.lux .nm{grid-area:nm;cursor:pointer;}
+  .pgrid.list .pcard.lux .nm .ty{display:block;font-size:12.5px;line-height:16px;overflow:hidden;text-overflow:ellipsis;}
+  .pgrid.list .pcard.lux .nm .dsh{display:none;}
+  .pgrid.list .pcard.lux .cc{min-width:0;font-size:13.5px;line-height:18px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+  .pgrid.list .pcard.lux .cc:empty::before{content:"\2014";color:var(--muted);opacity:.45;}
+  .pgrid.list .pcard.lux .c-vh{grid-area:vh;font-weight:600;} .pgrid.list .pcard.lux .c-yr{grid-area:yr;} .pgrid.list .pcard.lux .c-pos{grid-area:pos;}
+  .pgrid.list .pcard.lux .c-loc{grid-area:loc;} .pgrid.list .pcard.lux .c-bc{grid-area:bc;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--muted);} .pgrid.list .pcard.lux .c-nt{grid-area:nt;color:var(--muted);}
+  .pgrid.list .pcard.lux .rq{justify-self:start;}
+  .pgrid.list .pcard.lux dl{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .pgrid.list .pcard.lux .bar .edit,.pgrid.list .pcard.lux .bar .del{width:auto;}
+}
+@media (min-width:1024px){
+  :root{--lcols:60px minmax(150px,2fr) minmax(110px,1.4fr) 52px minmax(90px,1fr) 56px 40px;}
+  .pgrid.list .pcard.lux{grid-template-areas:"ph nm vh yr loc rq xp" "more more more more more more more" "edit edit edit del del del del";}
+  .pgrid.list .pcard.lux .c-vh,.pgrid.list .pcard.lux .c-yr,.pgrid.list .pcard.lux .c-loc{display:block;}
+  .lhead.on .h-vh,.lhead.on .h-yr,.lhead.on .h-loc{display:block;}
+}
+@media (min-width:1280px){
+  :root{--lcols:60px minmax(150px,2fr) minmax(110px,1.4fr) 52px minmax(90px,1fr) minmax(90px,1fr) 56px 40px;}
+  .pgrid.list .pcard.lux{grid-template-areas:"ph nm vh yr pos loc rq xp" "more more more more more more more more" "edit edit edit edit del del del del";}
+  .pgrid.list .pcard.lux .c-vh,.pgrid.list .pcard.lux .c-yr,.pgrid.list .pcard.lux .c-pos,.pgrid.list .pcard.lux .c-loc{display:block;}
+  .lhead.on .h-vh,.lhead.on .h-yr,.lhead.on .h-pos,.lhead.on .h-loc{display:block;}
+}
+@media (min-width:1520px){
+  :root{--lcols:60px minmax(150px,2fr) minmax(110px,1.4fr) 52px minmax(90px,1fr) minmax(90px,1fr) minmax(110px,1.1fr) 56px 40px;}
+  .pgrid.list .pcard.lux{grid-template-areas:"ph nm vh yr pos loc bc rq xp" "more more more more more more more more more" "edit edit edit edit del del del del del";}
+  .pgrid.list .pcard.lux .c-vh,.pgrid.list .pcard.lux .c-yr,.pgrid.list .pcard.lux .c-pos,.pgrid.list .pcard.lux .c-loc,.pgrid.list .pcard.lux .c-bc{display:block;}
+  .lhead.on .h-vh,.lhead.on .h-yr,.lhead.on .h-pos,.lhead.on .h-loc,.lhead.on .h-bc{display:block;}
+}
+@media (min-width:1800px){
+  :root{--lcols:60px minmax(150px,2fr) minmax(110px,1.4fr) 52px minmax(90px,1fr) minmax(90px,1fr) minmax(110px,1.1fr) minmax(140px,1.6fr) 56px 40px;}
+  .pgrid.list .pcard.lux{grid-template-areas:"ph nm vh yr pos loc bc nt rq xp" "more more more more more more more more more more" "edit edit edit edit edit del del del del del";}
+  .pgrid.list .pcard.lux .c-vh,.pgrid.list .pcard.lux .c-yr,.pgrid.list .pcard.lux .c-pos,.pgrid.list .pcard.lux .c-loc,.pgrid.list .pcard.lux .c-bc,.pgrid.list .pcard.lux .c-nt{display:block;}
+  .lhead.on .h-vh,.lhead.on .h-yr,.lhead.on .h-pos,.lhead.on .h-loc,.lhead.on .h-bc,.lhead.on .h-nt{display:block;}
+}
+/* skeleton rows */
+.pgrid.list .pcard.sk{display:grid;grid-template-columns:72px 1fr;grid-template-rows:1fr 1fr;column-gap:12px;align-items:center;padding:8px;height:88px;}
+.pgrid.list .pcard.sk .ph{grid-row:1/3;width:72px;height:72px;aspect-ratio:auto;min-height:0;border-radius:12px;}
+.pgrid.list .pcard.sk .l1{align-self:end;margin:0 0 4px;width:55%;} .pgrid.list .pcard.sk .l2{align-self:start;margin:4px 0 0;width:35%;} .pgrid.list .pcard.sk .l3{display:none;}
 
+/* ===== LARGE CARDS (desktop only, third view): big photo, info underneath, lift + slow photo zoom + moving spotlight ===== */
+@media (min-width:1024px){
+  .pgrid.big{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:24px;align-items:stretch;}
+  .pgrid.big .pcard.lux{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"ph" "nm" "veh" "mt" "bc" "bar";grid-template-rows:auto auto auto auto auto 1fr;border-radius:22px;}
+  .pgrid.big .pcard.lux .ph{grid-area:ph;aspect-ratio:4/3;border-radius:21px 21px 0 0;}
+  .pgrid.big .pcard.lux .ph::after{display:none;}
+  .pgrid.big .pcard.lux .info,.pgrid.big .pcard.lux .txt{display:contents;}
+  .pgrid.big .pcard.lux .nm{grid-area:nm;margin:14px 18px 0;color:var(--text);text-shadow:none;font-size:17px;line-height:23px;}
+  .pgrid.big .pcard.lux .nm .ty{color:var(--muted);font-size:14.5px;font-weight:500;}
+  .pgrid.big .pcard.lux .veh{grid-area:veh;margin:2px 18px 0;color:var(--text);text-shadow:none;font-size:14px;line-height:20px;font-weight:600;}
+  .pgrid.big .pcard.lux .mt{grid-area:mt;margin:3px 18px 0;color:var(--muted);text-shadow:none;font-size:13px;line-height:18px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .pgrid.big .pcard.lux .c-bc{display:block;grid-area:bc;margin:6px 18px 0;font-size:12px;line-height:16px;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--muted);}
+  .pgrid.big .pcard.lux .veh:empty,.pgrid.big .pcard.lux .mt:empty,.pgrid.big .pcard.lux .c-bc:empty{display:none;}
+  .pgrid.big .pcard.lux .bar{grid-area:bar;align-self:end;margin-top:14px;}
+  .pgrid.big .pcard.lux .bar .edit{border-end-start-radius:21px;} .pgrid.big .pcard.lux .bar .del{border-end-end-radius:21px;}
+  .pgrid.big .pcard.lux .cnt,.pgrid.big .pcard.lux .qb{top:12px;height:26px;font-size:12.5px;} .pgrid.big .pcard.lux .cnt{left:12px;right:auto;} .pgrid.big .pcard.lux .qb{right:12px;left:auto;}
+  [dir="rtl"] .pgrid.big .pcard.lux .cnt{left:auto;right:12px;} [dir="rtl"] .pgrid.big .pcard.lux .qb{right:auto;left:12px;}
+  .pgrid.big .pcard.lux .pa{width:36px;height:36px;} .pgrid.big .pcard.lux .pa svg{width:18px;height:18px;}
+  .pgrid.big:not(.list) .pcard.sk .ph{aspect-ratio:4/3;}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  .pgrid.big:not(.list) .pcard.lux{transform:translateY(var(--ty,0px)) scale(var(--sc,1));transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s ease,border-color .25s;}
+  .pgrid.big:not(.list) .pcard.lux.tilt{--ty:-6px;--sc:1.035;z-index:6;border-color:var(--accent);box-shadow:0 32px 64px rgba(15,28,48,.24),0 8px 18px rgba(15,28,48,.12),inset 0 1px 0 rgba(255,255,255,.95);}
+  :root[data-theme="dark"] .pgrid.big:not(.list) .pcard.lux.tilt{box-shadow:0 34px 70px rgba(0,0,0,.62),0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.16);}
+  .pgrid.big .pcard.lux .ph img{transition:transform .7s cubic-bezier(.2,.7,.2,1);}
+  .pgrid.big .pcard.lux.tilt .ph img{transform:scale(1.07);}
+  .pgrid.big:not(.list) .pcard.lux .glare{background:radial-gradient(380px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.30),rgba(255,255,255,0) 62%);}
+}
+@media (prefers-reduced-motion:reduce){.pgrid.big .pcard.lux .ph img{transition:none;transform:none !important;}}
+
+
+/* Part number chip (opens Google) */
+.pnw{pointer-events:auto;margin-top:5px;display:flex;}
+.pn{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:24px;padding:0 9px;border-radius:9999px;font-size:12px;font-weight:600;line-height:1;letter-spacing:.2px;text-decoration:none;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;}
+.pn svg{width:12px;height:12px;flex:none;}
+.pn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pn:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.pcard.lux.haspn .info{height:98px;margin-top:-98px;}
+.pgrid.list .pcard.lux .pn,.pgrid.big .pcard.lux .pn{color:var(--accent);background:var(--accent-12);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;}
+.pnl{color:var(--accent);font-weight:600;text-decoration:underline;direction:ltr;unicode-bidi:isolate;}
+@media (min-width:1024px){
+.pgrid.list .pcard.lux .pnw{grid-area:nm;align-self:end;justify-self:start;margin:0;min-width:0;max-width:100%;}
+.pgrid.list .pcard.lux.haspn .nm{align-self:start;}
+.pgrid.list .pcard.lux .pn{min-height:20px;padding:0 8px;font-size:11.5px;}
+.pgrid.big .pcard.lux{grid-template-areas:"ph" "nm" "veh" "mt" "pn" "bc" "bar";grid-template-rows:auto auto auto auto auto auto 1fr;}
+.pgrid.big .pcard.lux .pnw{grid-area:pn;margin:8px 18px 0;}
+}
 </style>
 </head>
 <body class="guest">
@@ -840,7 +963,7 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
 <header class="mhead">
   <button class="icon-btn" id="menuBtn" aria-label="Open menu"></button>
   <div class="logo" id="mLogo"></div>
-  <div class="hbtns"><button class="icon-btn" data-lang-toggle></button><button class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button></div>
+  <div class="hbtns"><button class="icon-btn ai-toggle" data-ai-toggle type="button"></button><button class="icon-btn" data-lang-toggle></button><button class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button></div>
 </header>
 <div class="main">
   <div class="topbar">
@@ -848,6 +971,7 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
     <div class="search"><span id="searchIc"></span>
       <input class="field" id="globalSearch" type="search" placeholder="Search parts" aria-label="Search parts"></div>
     <div class="tools">
+      <button class="icon-btn ai-toggle" data-ai-toggle type="button"></button>
       <button class="icon-btn" data-lang-toggle></button>
       <button class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button>
       <button class="icon-btn" id="csvBtn" aria-label="Export inventory"></button>
@@ -863,7 +987,7 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--
 <script>
 "use strict";
 /* ===== JS 5. CONFIG AND SUPABASE CLIENT ===== */
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 const SUPABASE_URL = "https://qgdeuciwcpzmkvxfnssk.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnZGV1Y2l3Y3B6bWt2eGZuc3NrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMTQ3NjgsImV4cCI6MjEwMjU5MDc2OH0.Air7en-9Q2JnG1qdAlDd2mjrvdQM2wFlPSQ8HoOu7H8";
 const LOW_STOCK_THRESHOLD = 3; /* quantity <= 3 is low stock */
@@ -886,6 +1010,7 @@ const ICONS = {
   home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
   parts: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
@@ -931,7 +1056,9 @@ const toggleTheme = () => applyTheme(state.theme === "light" ? "dark" : "light")
 const L = { lang: document.documentElement.getAttribute("lang") === "ar" ? "ar" : "en" };
 const dloc = () => (L.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB");
 const DICT = {
-"Home":"الرئيسية","Parts":"القطع","Part":"القطعة","More":"المزيد","Menu":"القائمة","Sign out":"تسجيل الخروج","Settings":"الإعدادات","Reports":"التقارير","Employees":"الموظفون","Employee":"موظف","Admin":"مدير","Add part":"إضافة قطعة","Add Part":"إضافة قطعة","Consume Part":"صرف قطعة","Consume part":"صرف قطعة","Search Parts":"البحث عن القطع","Search parts":"ابحث عن القطع","Search part name":"ابحث عن اسم القطعة","Search options":"ابحث في الخيارات",
+"AI reading":"قراءة الذكاء الاصطناعي","Confident":"موثوق","Check":"راجع","Weak":"ضعيف","Original":"الأصلي","Original name":"الاسم الأصلي","Edit part (AI Mode)":"تعديل القطعة (وضع الذكاء الاصطناعي)","Reset my AI Mode edits":"إعادة تعديلاتي إلى قراءة الذكاء الاصطناعي","AI Mode edits saved":"تم حفظ تعديلات وضع الذكاء الاصطناعي","Could not load AI data. Showing normal cards.":"تعذر تحميل بيانات الذكاء الاصطناعي. تظهر البطاقات العادية.",
+"AI Mode":"وضع الذكاء الاصطناعي","AI Mode on":"تم تفعيل وضع الذكاء الاصطناعي","AI Mode off":"تم إيقاف وضع الذكاء الاصطناعي","Link info with number":"ربط المعلومات بالرقم","Part number link: with info":"رابط رقم القطعة: مع المعلومات","Part number link: number only":"رابط رقم القطعة: الرقم فقط",
+"Details":"التفاصيل","Switch to large cards":"التبديل إلى البطاقات الكبيرة","Home":"الرئيسية","Parts":"القطع","Part":"القطعة","More":"المزيد","Menu":"القائمة","Sign out":"تسجيل الخروج","Settings":"الإعدادات","Reports":"التقارير","Employees":"الموظفون","Employee":"موظف","Admin":"مدير","Add part":"إضافة قطعة","Add Part":"إضافة قطعة","Consume Part":"صرف قطعة","Consume part":"صرف قطعة","Search Parts":"البحث عن القطع","Search parts":"ابحث عن القطع","Search part name":"ابحث عن اسم القطعة","Search options":"ابحث في الخيارات",
 "Switch to dark theme":"التبديل إلى الوضع الداكن","Switch to light theme":"التبديل إلى الوضع المشرق","Toggle theme":"تغيير الوضع","Theme: Light":"الوضع: مشرق","Theme: Dark":"الوضع: داكن","Light":"مشرق","Dark":"داكن","Open menu":"فتح القائمة","Main":"الرئيسية","Close":"إغلاق",
 "Cancel":"إلغاء","Confirm":"تأكيد","Save":"حفظ","Save changes":"حفظ التغييرات","Save part":"حفظ القطعة","Delete":"حذف","Remove":"إزالة","Rename":"إعادة تسمية","Add":"إضافة","+ Add":"+ إضافة","Add new":"إضافة جديد","Edit":"تعديل","Done":"تم","Clear":"مسح","Clear form":"مسح النموذج","Clear filters":"مسح التصفية","Filter":"تصفية","All filters":"كل المرشحات","Show results":"عرض النتائج","Try again":"أعد المحاولة","Use":"استخدام","Enter":"إدخال","Import":"استيراد","Export":"تصدير","Print":"طباعة","Select":"اختر","All":"الكل","Any":"أي","None":"بدون","New":"جديد","Hide":"إخفاء","Required":"مطلوب","Loading...":"جارٍ التحميل...","Loading more...":"جارٍ تحميل المزيد...","Saving...":"جارٍ الحفظ...","Adding...":"جارٍ الإضافة...","Deleting...":"جارٍ الحذف...","Searching...":"جارٍ البحث...","Importing...":"جارٍ الاستيراد...","Unknown error":"خطأ غير معروف","Name":"الاسم","Type":"النوع","Status":"الحالة","Note":"ملاحظة","Notes":"ملاحظات","Photo":"الصورة","Photos":"الصور","Main":"الرئيسية",
 "Quantity":"الكمية","Qty":"الكمية","Position":"الموضع","Direction":"الاتجاه","Location":"الموقع","Consume":"صرف","Hide details":"إخفاء التفاصيل","Show details":"عرض التفاصيل","Make":"الماركة","Model":"الموديل","Year":"السنة","Barcode":"الباركود","Part name":"اسم القطعة","Part type":"نوع القطعة","Part Types":"أنواع القطع","Field":"الحقل","Vehicle":"المركبة","Added":"المضاف","Consumed":"المصروف","Current Stock":"المخزون الحالي","Total Units":"إجمالي الوحدات","Total Current Units":"إجمالي الوحدات الحالية","Added Today":"المضاف اليوم","Consumed Today":"المصروف اليوم","Added in Period":"المضاف خلال الفترة","Consumed in Period":"المصروف خلال الفترة","Low Stock":"مخزون منخفض","Low stock":"مخزون منخفض","Tap to view":"اضغط للعرض","All good":"كل شيء بخير","Available Parts":"القطع المتوفرة","View all":"عرض الكل","Recent Activity":"النشاط الأخير","Good morning":"صباح الخير","Good afternoon":"مساء الخير","Good evening":"مساء الخير",
@@ -1431,6 +1558,49 @@ function toast(msg, isError) {
   $("#toasts").appendChild(el);
   setTimeout(() => el.remove(), 3800);
 }
+/* ===== JS 9a. AI MODE TOGGLE (button state only for now; the cards are switched in a later step) ===== */
+const AIMODE = { on: false };
+try { AIMODE.on = localStorage.getItem("qpx-ai-mode") === "1"; } catch (e) { /* storage unavailable */ }
+function paintAiBtns() {
+  document.querySelectorAll("[data-ai-toggle]").forEach((b) => {
+    if (!b.firstChild) b.innerHTML = icon("sparkle", 20);
+    b.classList.toggle("on", AIMODE.on);
+    b.setAttribute("aria-pressed", AIMODE.on ? "true" : "false");
+    b.setAttribute("aria-label", "AI Mode"); b.setAttribute("title", "AI Mode");
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-ai-toggle]");
+  if (!b) return;
+  AIMODE.on = !AIMODE.on;
+  try { localStorage.setItem("qpx-ai-mode", AIMODE.on ? "1" : "0"); } catch (err) { /* storage unavailable */ }
+  paintAiBtns();
+  document.dispatchEvent(new CustomEvent("qpx-ai-mode", { detail: AIMODE.on }));
+  toast(AIMODE.on ? "AI Mode on" : "AI Mode off");
+});
+paintAiBtns();
+/* AI Mode part-number link (desktop sidebar switch): on = number + make + model + name, off = the number alone */
+const AILINK = { on: true };
+try { AILINK.on = localStorage.getItem("qpx-ai-link") !== "0"; } catch (e) { /* storage unavailable */ }
+function paintAiLink() {
+  document.querySelectorAll("[data-ai-link]").forEach((b) => {
+    b.classList.toggle("on", AILINK.on);
+    b.classList.toggle("dim", !AIMODE.on);
+    b.setAttribute("aria-checked", AILINK.on ? "true" : "false");
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-ai-link]");
+  if (!b) return;
+  AILINK.on = !AILINK.on;
+  try { localStorage.setItem("qpx-ai-link", AILINK.on ? "1" : "0"); } catch (err) { /* storage unavailable */ }
+  paintAiLink();
+  if (AIMODE.on) aiSwap(Array.from(document.querySelectorAll("#pgrid .pcard[data-ai]")), true);
+  toast(AILINK.on ? "Part number link: with info" : "Part number link: number only");
+});
+document.addEventListener("qpx-ai-mode", paintAiLink);
+paintAiLink();
+
 let lastFocus = null, overlayOnClose = null;
 function closeOverlay() {
   if (typeof stopScanner === "function") stopScanner();
@@ -1496,7 +1666,7 @@ const isUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 function rowToPart(r) {
   const y = r.made_date ? parseInt(String(r.made_date).slice(0, 4), 10) : NaN;
   return {
-    id: r.id, name: r.name || "", barcode: r.barcode || "", make: r.vehicle || "", model: r.model || "",
+    id: r.id, name: r.name || "", barcode: r.barcode || "", partNumber: r.part_number || "", make: r.vehicle || "", model: r.model || "",
     year: isFinite(y) ? y : null, type: r.category || "", position: r.position || "", direction: r.direction || "",
     location: r.location || "", notes: r.notes || "", photos: asArr(r.photos).filter(isUrl),
     quantity: Number(r.quantity) || 0, custom: asObj(r.custom_fields), created_at: r.created_at, updated_at: r.updated_at
@@ -1505,7 +1675,7 @@ function rowToPart(r) {
 /* app part -> DB row (used by Add and Edit) */
 function partToRow(p) {
   return {
-    name: p.name, barcode: p.barcode || null, vehicle: p.make || null, model: p.model || null,
+    name: p.name, barcode: p.barcode || null, part_number: p.partNumber || null, vehicle: p.make || null, model: p.model || null,
     made_date: p.year ? p.year + "-01-01" : null, category: p.type || null, position: p.position || null,
     direction: p.direction || null, location: p.location || null, notes: p.notes || null,
     photos: p.photos || [], quantity: Number(p.quantity) || 0, custom_fields: p.custom || {}
@@ -1513,7 +1683,7 @@ function partToRow(p) {
 }
 const PARTS = new Map(); /* id -> part, so cards can find their data */
 const PAGE_SIZE = 20;
-const SEARCH_COLUMNS = ["name", "category", "vehicle", "model", "barcode", "location", "notes"];
+const SEARCH_COLUMNS = ["name", "category", "vehicle", "model", "barcode", "part_number", "location", "notes"];
 
 /* Server-side search: every word must match at least one column; filters combine with AND. */
 function applyPartFilters(qb, f) {
@@ -1660,34 +1830,377 @@ function photoArea(p, small) {
     (n > 1 && !small ? '<button class="pa l" data-act="prev" aria-label="Previous photo">' + icon("chevl") + '</button><button class="pa r" data-act="next" aria-label="Next photo">' + icon("chevr") + "</button>" : "") +
     (n > 1 ? '<span class="cnt">1 / ' + n + "</span>" : "") + qtyBadge(p) + "</div>";
 }
+/* Separate cells for the desktop table view (hidden in every other layout) */
+function tableCells(p) {
+  const c = (cls, v) => '<span class="cc ' + cls + '" data-act="expand"' + (v ? ' title="' + esc(v) + '"' : "") + ">" + esc(v) + "</span>";
+  return c("c-vh", [p.make, p.model].filter(Boolean).join(" ")) + c("c-yr", p.year ? String(p.year) : "") + c("c-pos", [p.position, p.direction].filter(Boolean).join(" - ")) +
+    c("c-loc", p.location) + c("c-bc", p.barcode) + c("c-nt", p.notes);
+}
 /* Two short info lines for the premium card: vehicle + year, then position / direction / location / notes */
 function partLines(p) {
   const ok = (v) => v !== null && v !== undefined && v !== "";
   return { v: [p.make, p.model, p.year].filter(ok).join(" - "), m: [p.position, p.direction, p.location, p.notes].filter(ok).join(" - ") };
 }
+/* Part number: a small link that opens Google results for that number */
+const pnHref = (n) => "https://www.google.com/search?q=" + encodeURIComponent(n);
+const pnLink = (p) => p.partNumber ? '<div class="pnw"><a class="pn" data-act="pn" href="' + esc(pnHref(p.partNumber)) + '" target="_blank" rel="noopener noreferrer" title="Search this part number on Google">' + icon("search", 12) + "<span>" + esc(p.partNumber) + "</span></a></div>" : "";
 /* opts.small = compact card for the Home row: no expand section */
 function cardHTML(p, opts) {
   opts = opts || {};
   PARTS.set(p.id, p);
   const sum = partSummary(p), ttl = p.name + (p.type ? " - " + p.type : "");
   const ln = partLines(p);
-  let h = '<article class="pcard' + (opts.small ? " small" : " lux") + '" data-id="' + esc(p.id) + '" data-i="0">' + photoArea(p, opts.small) +
-    '<div class="info"><div class="txt"><div class="nm" title="' + esc(ttl) + '">' + esc(p.name) + (p.type ? ' <span class="ty">- ' + esc(p.type) + "</span>" : "") + '</div>' +
+  let h = '<article class="pcard' + (opts.small ? " small" : " lux") + (p.partNumber && !opts.small ? " haspn" : "") + '" data-id="' + esc(p.id) + '" data-i="0">' + photoArea(p, opts.small) +
+    '<div class="info" data-act="expand"><div class="txt"><div class="nm" title="' + esc(ttl) + '">' + esc(p.name) + (p.type ? ' <span class="ty"><i class="dsh">- </i>' + esc(p.type) + "</span>" : "") + '</div>' +
     (opts.small ? '<div class="sm" title="' + esc(sum) + '">' + esc(sum || " ") + "</div>" :
-      (ln.v ? '<div class="veh" title="' + esc(sum) + '">' + esc(ln.v) + "</div>" : "") + (ln.m ? '<div class="mt" title="' + esc(sum) + '">' + esc(ln.m) + "</div>" : "")) + "</div></div>";
+      '<div class="veh" title="' + esc(sum) + '">' + esc(ln.v) + '</div><div class="mt" title="' + esc(sum) + '">' + esc(ln.m) + "</div>" + pnLink(p)) + "</div></div>";
   if (!opts.small) {
-    const rows = [["Part type", p.type], ["Make", p.make], ["Model", p.model], ["Year", p.year || ""], ["Quantity", fmtNum(p.quantity)], ["Position", p.position], ["Direction", p.direction], ["Location", p.location], ["Barcode", p.barcode]];
-    let dl = rows.filter((r) => r[1] !== "" && r[1] != null).map((r) => "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("");
+    const rows = [["Part type", p.type], ["Make", p.make], ["Model", p.model], ["Year", p.year || ""], ["Quantity", fmtNum(p.quantity)], ["Position", p.position], ["Direction", p.direction], ["Location", p.location], ["Part number", p.partNumber], ["Barcode", p.barcode]];
+    let dl = rows.filter((r) => r[1] !== "" && r[1] != null).map((r) => "<div><dt>" + r[0] + "</dt><dd>" + (r[0] === "Part number" ? '<a class="pnl" href="' + esc(pnHref(r[1])) + '" target="_blank" rel="noopener noreferrer">' + esc(r[1]) + "</a>" : esc(r[1])) + "</dd></div>").join("");
     if (p.notes) dl += '<div class="full"><dt>Notes</dt><dd>' + esc(p.notes) + "</dd></div>";
     customRows(p).forEach((c) => { dl += "<div><dt>" + esc(c.label) + "</dt><dd>" + esc(c.value) + "</dd></div>"; });
     dl += '<div class="mvby" hidden><dt>Added by</dt><dd></dd></div>';
-    h += '<div class="bar"><button class="edit" data-act="edit" aria-label="Edit part">' + icon("pencil", 16) + '</button><button class="xp" data-act="expand" aria-expanded="false" aria-label="Show details">' + icon("chevd", 20) + '</button><button class="del" data-act="delete" aria-label="Delete part">' + icon("trash", 16) + "</button></div>" +
+    h += '<span class="rq ' + stockStatus(p.quantity) + '" data-act="expand"><i>Qty </i><b>' + fmtNum(p.quantity) + '</b></span>' + tableCells(p) + '<div class="bar"><button class="edit" data-act="edit" aria-label="Edit part">' + icon("pencil", 16) + '</button><button class="xp" data-act="expand" aria-expanded="false" aria-label="Show details">' + icon("chevd", 20) + '</button><button class="del" data-act="delete" aria-label="Delete part">' + icon("trash", 16) + "</button></div>" +
       '<div class="more"><dl>' + dl + '</dl><div class="mv" hidden></div><div class="qrow"><div class="stepper"><button data-act="dec" aria-label="Decrease quantity">' + icon("minus") +
       '</button><span class="v">' + fmtNum(p.quantity) + '</span><button data-act="inc" aria-label="Increase quantity">' + icon("plus") + '</button></div>' +
       '<button class="btn" data-act="consume">Consume</button></div></div>';
   }
   return h + (opts.small ? "" : '<span class="glare" aria-hidden="true"></span>') + "</article>";
 }
+
+/* ===== JS 11c. AI MODE CARDS. Read-only view: it never writes to `parts`. Originals stay in PARTS and in the database. ===== */
+const AIS = { map: new Map(), edits: new Map(), warned: false };
+const AI_EDIT_KEYS = ["name", "type", "make", "model", "year", "position", "direction", "partNumber", "notes"];
+const AI_COLS = "part_id,provider,status,confidence,ai_name,ai_category,ai_make,ai_model,ai_year,ai_position,ai_direction,ai_part_number,ai_manufacturer,other_numbers,handwritten_note,condition_notes";
+const aiHas = (v) => v !== null && v !== undefined && String(v).trim() !== "";
+const aimNorm = (v) => String(v == null ? "" : v).toLowerCase().replace(/[\s.\-_\/]/g, "");
+/* One result per part: finished rows only, Gemini first, then the higher confidence */
+function aiPick(rows) {
+  const ok = (rows || []).filter((r) => r.status === "done" || r.status === "needs_review");
+  if (!ok.length) return null;
+  const rank = (r) => (r.status === "done" ? 2000 : 0) + (r.provider === "gemini" ? 500 : 0) + (Number(r.confidence) || 0);
+  ok.sort((a, b) => rank(b) - rank(a));
+  return ok[0];
+}
+/* Other numbers and extra text go to the notes, as agreed */
+function aiNotes(r) {
+  const out = [], main = aimNorm(r.ai_part_number);
+  (Array.isArray(r.other_numbers) ? r.other_numbers : []).forEach((n) => {
+    if (!n || !aiHas(n.value) || (main && aimNorm(n.value) === main)) return;
+    out.push(String(n.value).trim() + (aiHas(n.type) ? " (" + String(n.type).trim() + ")" : ""));
+  });
+  if (aiHas(r.ai_manufacturer)) out.push("Maker: " + String(r.ai_manufacturer).trim());
+  if (aiHas(r.handwritten_note)) out.push("Handwritten: " + String(r.handwritten_note).trim());
+  if (aiHas(r.condition_notes)) out.push(String(r.condition_notes).trim());
+  return out.join(" | ");
+}
+/* Order of values: your AI Mode edit, then the AI reading, then your original value */
+function aiMerge(p, r, ed) {
+  ed = ed || {};
+  const m = Object.assign({}, p);
+  const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  [["name", "ai_name"], ["type", "ai_category"], ["make", "ai_make"], ["model", "ai_model"], ["position", "ai_position"], ["direction", "ai_direction"], ["partNumber", "ai_part_number"]].forEach((f) => {
+    if (aiHas(r[f[1]])) m[f[0]] = String(r[f[1]]).trim();
+  });
+  const y = parseInt(r.ai_year, 10);
+  if (isFinite(y) && y > 1900) m.year = y;
+  const nt = aiNotes(r);
+  if (nt) m.notes = nt;
+  Object.keys(ed).forEach((k) => {
+    if (AI_EDIT_KEYS.indexOf(k) < 0 || !aiHas(ed[k])) return;
+    if (k === "year") { const ey = parseInt(ed[k], 10); if (isFinite(ey)) m.year = ey; } else m[k] = String(ed[k]).trim();
+  });
+  const diffs = [];
+  [["name", "Original name"], ["type", "Part type"], ["make", "Make"], ["model", "Model"], ["year", "Year"], ["position", "Position"], ["direction", "Direction"], ["partNumber", "Part number"], ["notes", "Notes"]].forEach((f) => {
+    if (aiHas(p[f[0]]) && !same(p[f[0]], m[f[0]])) diffs.push([f[1], p[f[0]]]);
+  });
+  return { m: m, diffs: diffs };
+}
+function aiLevel(r) {
+  const c = Number(r.confidence) || 0;
+  return r.status === "needs_review" || c < 60 ? "weak" : c >= 90 ? "ok" : "chk";
+}
+/* AI Mode only: the part-number link searches Google with the number plus make, model and name, so a wrong number still gives useful results */
+function aimPnHref(m) {
+  if (!AILINK.on) return pnHref(m.partNumber);
+  const seen = new Set(), q = [];
+  [m.partNumber, m.make, m.model, m.name].forEach((v) => {
+    if (!aiHas(v)) return;
+    String(v).trim().split(/\s+/).forEach((w) => { const k = w.toLowerCase(); if (!seen.has(k)) { seen.add(k); q.push(w); } });
+  });
+  return pnHref(q.join(" "));
+}
+function aiCardHTML(p, r) {
+  const mg = aiMerge(p, r, AIS.edits.get(p.id)), lv = aiLevel(r), conf = Math.round(Number(r.confidence) || 0);
+  let h = cardHTML(mg.m);
+  PARTS.set(p.id, p); /* cardHTML stored the merged copy: put the real part back so stock, delete and photos keep acting on it */
+  if (aiHas(mg.m.partNumber)) h = h.split(esc(pnHref(mg.m.partNumber))).join(esc(aimPnHref(mg.m)));
+  h = h.replace('<article class="pcard', '<article data-ai="1" class="pcard');
+  h = h.replace(/(<div class="ph"[^>]*>)/, (x) => x + '<span class="aib ' + lv + '" title="AI">' + icon("sparkle") + "</span>");
+  let extra = "";
+  mg.diffs.forEach((d) => {
+    if (d[0] === "Original name") { extra += '<div class="full"><dt>Original name</dt><dd>' + esc(d[1]) + "</dd></div>"; return; }
+    const re = new RegExp("(<dt>" + d[0] + "</dt><dd>[\\s\\S]*?)(</dd>)");
+    h = h.replace(re, (x, a, b) => a + '<small class="aio"><i>Original</i>' + esc(d[1]) + "</small>" + b);
+  });
+  const lab = lv === "ok" ? "Confident" : lv === "chk" ? "Check" : "Weak";
+  extra = '<div class="full"><dt>AI reading</dt><dd><span>' + lab + "</span> <b>" + conf + "%</b></dd></div>" + extra;
+  return h.replace('<div class="mvby" hidden>', extra + '<div class="mvby" hidden>');
+}
+/* Swap cards between the AI version and the normal version (batched, so movement logs load once) */
+function aiSwap(cards, toAi) {
+  const frag = document.createDocumentFragment(), pairs = [];
+  cards.forEach((c) => {
+    c.classList.remove("aiwait");
+    if (!c.isConnected) return;
+    const p = PARTS.get(c.dataset.id), r = toAi ? AIS.map.get(c.dataset.id) : null;
+    if (!p || (toAi && !r)) return; /* no AI result for this part: it keeps its normal card */
+    const t = document.createElement("template");
+    t.innerHTML = toAi ? aiCardHTML(p, r) : cardHTML(p);
+    const n = t.content.firstElementChild; if (!n) return;
+    if (c.classList.contains("more-r")) n.classList.add("more-r");
+    if (c.classList.contains("open")) { n.classList.add("open"); const x = n.querySelector('[data-act="expand"]'); if (x) x.setAttribute("aria-expanded", "true"); }
+    frag.appendChild(n); pairs.push([c, n]);
+  });
+  if (!pairs.length) return;
+  hydrateCards(frag);
+  pairs.forEach((x) => x[0].replaceWith(x[1]));
+}
+async function aiRun(cards) {
+  if (!AIMODE.on || !cards.length || !sb) return;
+  const need = Array.from(new Set(cards.map((c) => c.dataset.id).filter((id) => id && !AIS.map.has(id))));
+  if (need.length) {
+    cards.forEach((c) => c.classList.add("aiwait"));
+    try {
+      const [r, e2] = await Promise.all([sb.from("ai_scan").select(AI_COLS).in("part_id", need), sb.from("ai_scan_edits").select("part_id,fields").in("part_id", need)]);
+      if (r.error) throw r.error;
+      need.forEach((id) => AIS.edits.set(id, {}));
+      if (!e2.error) (e2.data || []).forEach((x) => AIS.edits.set(String(x.part_id), x.fields && typeof x.fields === "object" ? x.fields : {}));
+      const by = new Map();
+      (r.data || []).forEach((x) => { const k = String(x.part_id); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+      need.forEach((id) => AIS.map.set(id, aiPick(by.get(id))));
+    } catch (e) {
+      cards.forEach((c) => c.classList.remove("aiwait"));
+      if (!AIS.warned) { AIS.warned = true; toast("Could not load AI data. Showing normal cards.", true); }
+      return;
+    }
+  }
+  if (!AIMODE.on) { cards.forEach((c) => c.classList.remove("aiwait")); return; }
+  aiSwap(cards, true);
+}
+const aiPlain = () => Array.from(document.querySelectorAll("#pgrid .pcard.lux:not(.sk):not([data-ai])"));
+document.addEventListener("qpx-ai-mode", (e) => {
+  AIS.warned = false;
+  if ($("#pgrid") && PS.q) { loadParts(true); return; }
+  if (e.detail) aiRun(aiPlain()); else aiSwap(Array.from(document.querySelectorAll("#pgrid .pcard[data-ai]")), false);
+});
+/* Any card drawn later (next page, after a stock change) is switched too while AI Mode is on */
+new MutationObserver((recs) => {
+  if (!AIMODE.on) return;
+  const found = new Set();
+  recs.forEach((r) => r.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches && n.matches(".pcard")) found.add(n); else if (n.querySelectorAll) n.querySelectorAll(".pcard").forEach((x) => found.add(x));
+  }));
+  const cards = Array.from(found).filter((c) => c.isConnected && !c.dataset.ai && !c.classList.contains("sk") && !c.classList.contains("small") && c.closest("#pgrid"));
+  if (cards.length) aiRun(cards);
+}).observe($("#view") || document.body, { childList: true, subtree: true });
+/* Editing inside AI Mode: text fields go to ai_scan_edits (never to parts); photos, quantity, barcode, location and custom fields are shared and go to parts as usual */
+async function openAiEdit(card) {
+  const id = card.dataset.id, p0 = PARTS.get(id), r = AIS.map.get(id);
+  if (!p0 || !r) return;
+  await Promise.all([Opts.load(), Opts.loadDefs()]);
+  const ed = AIS.edits.get(id) || {}, eff = aiMerge(p0, r, ed).m;
+  const d = openDialog({
+    title: "Edit part (AI Mode)",
+    html: '<div id="aeHost"></div>',
+    actions: '<div class="dfoot"><div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" id="aeSave">Save</button></div>' +
+      (Object.keys(ed).length ? '<div class="alt"><button class="btn ghostdanger" id="aeReset">Reset my AI Mode edits</button></div>' : "") + "</div>"
+  });
+  const form = partForm($("#aeHost", d), eff, { edit: true });
+  const save = $("#aeSave", d), rst = $("#aeReset", d);
+  const norm = (v) => (v === null || v === undefined ? "" : String(v));
+  save.addEventListener("click", async () => {
+    if (!form.validate()) return;
+    if (!navigator.onLine) { toast("You are offline. Changes were not saved.", true); return; }
+    save.disabled = true; save.textContent = "Saving...";
+    const v = form.values(), cur = PARTS.get(id) || p0, next = Object.assign({}, ed);
+    let up = null;
+    try {
+      AI_EDIT_KEYS.forEach((k) => {
+        const nv = norm(v[k]), ev = norm(eff[k]);
+        if (nv === ev) return;
+        if (nv === "") delete next[k]; else next[k] = k === "year" ? Number(nv) : nv;
+      });
+      if (JSON.stringify(next) !== JSON.stringify(ed)) {
+        const w = Object.keys(next).length
+          ? await sb.from("ai_scan_edits").upsert({ part_id: id, fields: next, updated_at: new Date().toISOString() }, { onConflict: "part_id" })
+          : await sb.from("ai_scan_edits").delete().eq("part_id", id);
+        if (w.error) throw w.error;
+        AIS.edits.set(id, next); AIX.at = 0;
+      }
+      /* shared fields: written to parts exactly like the normal edit */
+      const photosSame = v.photos.length === cur.photos.length && v.photos.every((x, i) => !x.file && x.url === cur.photos[i]);
+      const row = {};
+      if (!photosSame) { up = await uploadPhotos(id, v.photos); row.photos = up.urls; }
+      if (norm(v.barcode) !== norm(cur.barcode)) row.barcode = v.barcode || null;
+      if (norm(v.location) !== norm(cur.location)) row.location = v.location || null;
+      if (JSON.stringify(v.custom || {}) !== JSON.stringify(cur.custom || {})) row.custom_fields = v.custom || {};
+      let np = Object.assign({}, cur);
+      if (Object.keys(row).length) {
+        row.updated_at = new Date().toISOString();
+        const w = await dbWrite((x) => sb.from("parts").update(x).eq("id", id).select().single(), row);
+        if (w.error) throw w.error;
+        const mine = up; up = null;
+        np = rowToPart(w.data);
+        if (mine) await removePaths(cur.photos.filter((u) => mine.urls.indexOf(u) < 0).map(pathFromUrl));
+      }
+      let stockErr = null;
+      if (v.quantity !== cur.quantity) {
+        try { np.quantity = await Stock.adjust(id, v.quantity - cur.quantity, v.quantity > cur.quantity ? "add" : "consume"); } catch (e) { stockErr = e; np.quantity = cur.quantity; }
+      }
+      form.dispose(); replaceCards(np); closeOverlay();
+      if (stockErr) toast("Saved, but the quantity was not changed: " + errText(stockErr), true); else toast("AI Mode edits saved");
+    } catch (e) {
+      if (up) await removePaths(up.made);
+      toast("Could not save. Your changes are kept. " + errText(e), true);
+      save.disabled = false; save.textContent = "Save";
+    }
+  });
+  if (rst) rst.addEventListener("click", async () => {
+    rst.disabled = true;
+    try {
+      const w = await sb.from("ai_scan_edits").delete().eq("part_id", id);
+      if (w.error) throw w.error;
+      AIS.edits.set(id, {}); AIX.at = 0;
+      form.dispose(); replaceCards(PARTS.get(id) || p0); closeOverlay(); toast("AI Mode edits saved");
+    } catch (e) { toast("Could not save. Your changes are kept. " + errText(e), true); rst.disabled = false; }
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest('[data-act="edit"]');
+  const card = b && b.closest(".pcard[data-ai]");
+  if (!card) return;
+  e.stopPropagation(); e.preventDefault();
+  openAiEdit(card);
+}, true);
+
+/* ===== JS 11d. AI MODE SEARCH. Only while AI Mode is on and something is typed; Normal Mode search is untouched. =====
+   Looks in your data AND in the AI reading (names, every number it found, notes), ignores spaces, dots and dashes in numbers,
+   matches from the beginning of words and numbers, and puts the most similar parts first. */
+const AIX = { recs: null, at: 0, loading: null };
+const aixFold = (s) => String(s == null ? "" : s).toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647").replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064A");
+const aixCompact = (s) => aixFold(s).replace(/[^\p{L}\p{N}]+/gu, "");
+const aixWords = (s) => aixFold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const AIX_COLS = "id,name,category,vehicle,model,made_date,barcode,part_number,location,notes,position,direction,custom_fields,created_at";
+function aixBuild(rows, aiRows, edRows) {
+  const by = new Map();
+  (aiRows || []).forEach((x) => { const k = String(x.part_id); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+  const eds = new Map((edRows || []).map((x) => [String(x.part_id), x.fields && typeof x.fields === "object" ? x.fields : {}]));
+  return rows.map((row) => {
+    const id = String(row.id), r = aiPick(by.get(id)) || {}, ed = eds.get(id) || {};
+    const ids = [], loose = [], words = [];
+    const num = (v) => { const c = aixCompact(v); if (c) ids.push(c); };
+    const txt = (v, wt) => { aixWords(v).forEach((w) => words.push([w, wt])); };
+    const nts = (v) => { const c = aixCompact(v); if (c) loose.push(c); txt(v, 0.6); };
+    [row.barcode, row.part_number, r.ai_part_number, ed.partNumber].forEach(num);
+    (Array.isArray(r.other_numbers) ? r.other_numbers : []).forEach((n) => { if (n && n.value != null) { num(n.value); txt(n.value, 0.9); } });
+    [row.name, r.ai_name, ed.name].forEach((v) => txt(v, 1));
+    [row.category, r.ai_category, ed.type].forEach((v) => txt(v, 0.9));
+    [row.vehicle, row.model, r.ai_make, r.ai_model, ed.make, ed.model, row.position, row.direction, r.ai_position, r.ai_direction, ed.position, ed.direction, row.location, r.ai_year, ed.year].forEach((v) => txt(v, 0.8));
+    if (row.made_date) txt(String(row.made_date).slice(0, 4), 0.8);
+    [row.notes, ed.notes, r.handwritten_note, r.condition_notes, r.ai_manufacturer].forEach(nts);
+    const cf = row.custom_fields && typeof row.custom_fields === "object" ? row.custom_fields : {};
+    Object.keys(cf).forEach((k) => { const v = cf[k]; if (v !== null && v !== undefined && typeof v !== "object") txt(v, 0.7); });
+    return { id: id, row: row, created: String(row.created_at || ""), ids: ids, loose: loose, words: words };
+  });
+}
+async function aixLoad() {
+  if (AIX.recs && Date.now() - AIX.at < 20000) return AIX.recs;
+  if (AIX.loading) return AIX.loading;
+  AIX.loading = (async () => {
+    const page = async (make) => {
+      let all = [];
+      for (let a = 0; a < 50000; a += 1000) {
+        const r = await make(a, a + 999);
+        if (r.error) throw r.error;
+        all = all.concat(r.data || []);
+        if ((r.data || []).length < 1000) break;
+      }
+      return all;
+    };
+    let rows;
+    try { rows = await page((a, b) => sb.from("parts").select(AIX_COLS).order("created_at", { ascending: false }).order("id", { ascending: false }).range(a, b)); }
+    catch (e) { rows = await page((a, b) => sb.from("parts").select(AIX_COLS.replace(",custom_fields", "")).order("created_at", { ascending: false }).order("id", { ascending: false }).range(a, b)); }
+    const ai = await page((a, b) => sb.from("ai_scan").select("part_id,provider,status,confidence,ai_name,ai_category,ai_make,ai_model,ai_year,ai_position,ai_direction,ai_part_number,ai_manufacturer,other_numbers,handwritten_note,condition_notes").in("status", ["done", "needs_review"]).order("part_id").order("provider").range(a, b));
+    let ed = [];
+    try { ed = await page((a, b) => sb.from("ai_scan_edits").select("part_id,fields").order("part_id").range(a, b)); } catch (e) { ed = []; }
+    AIX.recs = aixBuild(rows, ai, ed); AIX.at = Date.now();
+    return AIX.recs;
+  })();
+  try { return await AIX.loading; } finally { AIX.loading = null; }
+}
+function aixTok(rc, t) {
+  const tc = aixCompact(t); let best = 0;
+  if (tc.length) {
+    rc.ids.forEach((c) => { const v = c === tc ? 100 : c.indexOf(tc) === 0 ? 92 : tc.length >= 3 && c.indexOf(tc) > 0 ? 55 : 0; if (v > best) best = v; });
+    if (tc.length >= 3 && best < 45) rc.loose.forEach((c) => { if (c.indexOf(tc) >= 0) best = 45; });
+  }
+  rc.words.forEach((x) => { const w = x[0], wt = x[1], v = w === t ? 100 * wt : w.indexOf(t) === 0 ? 80 * wt : t.length >= 3 && w.indexOf(t) > 0 ? 40 * wt : 0; if (v > best) best = v; });
+  return best;
+}
+/* the whole query typed as one number, e.g. "83A 853 651" against 83A.853.651 */
+function aixWhole(rc, qc) {
+  let best = 0;
+  rc.ids.forEach((c) => { const v = c === qc ? 100 : c.indexOf(qc) === 0 ? 95 : c.indexOf(qc) > 0 ? 60 : 0; if (v > best) best = v; });
+  rc.loose.forEach((c) => { if (c.indexOf(qc) >= 0 && best < 50) best = 50; });
+  return best;
+}
+function aixFilter(rc, f) {
+  const r = rc.row, cf = r.custom_fields && typeof r.custom_fields === "object" ? r.custom_fields : {};
+  if (f.make && r.vehicle !== f.make) return false;
+  if (f.model && r.model !== f.model) return false;
+  if (f.name && r.name !== f.name) return false;
+  if (f.type && r.category !== f.type) return false;
+  if (f.year && String(r.made_date || "").slice(0, 4) !== String(f.year)) return false;
+  return Object.keys(f.cf || {}).every((k) => !f.cf[k] || String(cf[k]) === String(f.cf[k]));
+}
+function aixSearch(recs, f) {
+  const toks = String(f.q || "").trim().split(/\s+/).filter(Boolean).slice(0, 6).map(aixFold).filter(Boolean);
+  const qc = aixCompact(toks.join("")), out = [];
+  recs.forEach((rc) => {
+    if (!aixFilter(rc, f)) return;
+    let sum = 0, ok = true;
+    for (let i = 0; i < toks.length; i++) { const v = aixTok(rc, toks[i]); if (!v) { ok = false; break; } sum += v; }
+    let sc = ok && toks.length ? sum / toks.length : 0;
+    if (toks.length > 1 && qc.length >= 3) sc = Math.max(sc, aixWhole(rc, qc));
+    if (sc > 0) out.push([sc, rc]);
+  });
+  out.sort((a, b) => b[0] - a[0] || (a[1].created < b[1].created ? 1 : a[1].created > b[1].created ? -1 : 0));
+  return out.map((x) => x[1]);
+}
+const aixOrigList = PartsService.list.bind(PartsService);
+PartsService.list = async function (f, from, signal) {
+  if (!AIMODE.on || !String(f.q || "").trim() || !sb) return aixOrigList(f, from, signal);
+  try {
+    const recs = await aixLoad();
+    const ranked = aixSearch(recs, f), slice = ranked.slice(from, from + PAGE_SIZE);
+    let raw = [];
+    if (slice.length) {
+      let qb = sb.from("parts").select("*").in("id", slice.map((x) => x.id));
+      if (signal) qb = qb.abortSignal(signal);
+      const r = await qb;
+      if (r.error) throw r.error;
+      const by = new Map((r.data || []).map((x) => [String(x.id), x]));
+      raw = slice.map((x) => by.get(x.id)).filter(Boolean);
+    }
+    return { raw: raw, count: ranked.length };
+  } catch (e) {
+    if (signal && signal.aborted) throw e;
+    return aixOrigList(f, from, signal); /* any problem: the normal search still answers */
+  }
+};
 
 /* ===== JS 11b. PART MOVEMENTS (who added / took, how many, when) shown inside each Parts card ===== */
 const MV = { data: new Map(), SHOW: 3 };
@@ -1766,6 +2279,9 @@ function fitPhoto(box, img) {
   if (!w || !h || !bw || !bh) return;
   box.dataset.fit = Math.abs((w / h) / (bw / bh) - 1) <= 0.15 ? "cover" : "contain";
 }
+function refitPhotos(root) {
+  (root || document).querySelectorAll(".ph[data-ph]").forEach((b) => { const i = b.querySelector("img"); if (i && i.complete && i.naturalWidth) fitPhoto(b, i); });
+}
 function hydrateCards(root) {
   hydrateMoves(root);
   root.querySelectorAll(".ph[data-ph] img").forEach((img) => {
@@ -1832,7 +2348,8 @@ function wireCards(root) {
     if (act === "photo") { if (!swiped) openViewer(p, Number(card.dataset.i) || 0); }
     else if (act === "prev") setCardPhoto(card, Number(card.dataset.i) - 1);
     else if (act === "next") setCardPhoto(card, Number(card.dataset.i) + 1);
-    else if (act === "expand") { const o = card.classList.toggle("open"); if (o) { const rr = card.getBoundingClientRect(); card.classList.toggle("more-r", rr.left + Math.max(rr.width, 300) > window.innerWidth - 12); } b.setAttribute("aria-expanded", o ? "true" : "false"); b.setAttribute("aria-label", o ? "Hide details" : "Show details"); }
+    else if (act === "expand") { const o = card.classList.toggle("open"); if (o) { const rr = card.getBoundingClientRect(); card.classList.toggle("more-r", rr.left + Math.max(rr.width, 300) > window.innerWidth - 12); } const xb = card.querySelector(".xp") || b; xb.setAttribute("aria-expanded", o ? "true" : "false"); xb.setAttribute("aria-label", o ? "Hide details" : "Show details"); }
+    else if (act === "pn") { /* plain link: opens Google in a new tab */ }
     else if (act === "mvall") toggleMoves(card);
     else if (act === "edit") openEditPart(p);
     else if (act === "delete") deletePartQuick(p);
@@ -1863,7 +2380,7 @@ function showTip(card) {
   const p = PARTS.get(card.dataset.id);
   if (!p || !card.isConnected || card.classList.contains("open") || card.closest(".pgrid.list") || $("#layer").firstChild) return;
   const rows = [["Part type", p.type], ["Quantity", fmtNum(p.quantity)], ["Make", p.make], ["Model", p.model], ["Year", p.year || ""], ["Position", p.position], ["Direction", p.direction],
-    ["Location", p.location], ["Barcode", p.barcode], ["Notes", p.notes]].concat(customRows(p).map((c) => [c.label, c.value]));
+    ["Location", p.location], ["Part number", p.partNumber], ["Barcode", p.barcode], ["Notes", p.notes]].concat(customRows(p).map((c) => [c.label, c.value]));
   const el = document.createElement("div"); el.className = "ctip"; el.setAttribute("role", "tooltip");
   el.innerHTML = '<div class="tn">' + esc(p.name) + "</div><dl>" + rows.filter((r) => r[1] !== "").map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>";
   document.body.appendChild(el); TIP.el = el;
@@ -2238,7 +2755,7 @@ function renderPartsPage(view, query) {
   psFromQuery(query);
   view.innerHTML = '<div class="pbar"><div class="sw">' + icon("search") + '<input class="field" id="pq" type="search" placeholder="Search name, vehicle, location, barcode" aria-label="Search parts" autocomplete="off"></div>' +
     '<button class="icon-btn" id="scanBtn" aria-label="Scan barcode">' + icon("scan") + "</button></div>" +
-    '<div class="chipsrow"><div class="chips" id="chips"></div><button class="vtog" id="viewBtn" type="button"></button></div><div class="pcount" id="pcount" aria-live="polite"></div><div class="pgrid" id="pgrid"></div><div id="pempty"></div><div id="pmore"></div><div id="sentinel" style="height:1px"></div>';
+    '<div class="chipsrow"><div class="chips" id="chips"></div><button class="vtog ai-toggle" data-ai-toggle type="button"></button><button class="vtog" id="viewBtn" type="button"></button></div><div class="pcount" id="pcount" aria-live="polite"></div><div class="lhead" id="lhead" aria-hidden="true"><span class="h-ph"></span><span class="h-nm">Part</span><span class="h-vh">Vehicle</span><span class="h-yr">Year</span><span class="h-pos">Position</span><span class="h-loc">Location</span><span class="h-bc">Barcode</span><span class="h-nt">Notes</span><span class="h-qty">Qty</span><span class="h-xp"></span></div><div class="pgrid" id="pgrid"></div><div id="pempty"></div><div id="pmore"></div><div id="sentinel" style="height:1px"></div>';
   const pq = $("#pq"); pq.value = PS.q;
   const gs = $("#globalSearch"); if (gs) gs.value = PS.q;
   let timer = null;
@@ -2253,15 +2770,27 @@ function renderPartsPage(view, query) {
     if (k === "all") openAllFilters(); else if (k === "clear") clearAll(); else openFilterPicker(k);
   });
   wireCards($("#pgrid"));
+  const mqWide = window.matchMedia("(min-width:1024px)");
+  const viewModes = () => (mqWide.matches ? ["grid", "list", "big"] : ["grid", "list"]);
   const applyView = () => {
-    const list = PS.view === "list", g = $("#pgrid"), b = $("#viewBtn");
-    if (g) g.classList.toggle("list", list);
-    if (b) { b.innerHTML = icon(list ? "vgrid" : "vlist", 20); b.classList.toggle("on", list); b.title = list ? "Switch to grid view" : "Switch to list view"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", list ? "true" : "false"); }
+    const modes = viewModes(), v = modes.indexOf(PS.view) >= 0 ? PS.view : "grid";
+    const list = v === "list", big = v === "big", g = $("#pgrid"), b = $("#viewBtn");
+    if (g) { g.classList.toggle("list", list); g.classList.toggle("big", big); }
+    const lh = $("#lhead"); if (lh) lh.classList.toggle("on", list);
+    if (b) {
+      const nx = modes[(modes.indexOf(v) + 1) % modes.length];
+      b.innerHTML = icon(nx === "list" ? "vlist" : nx === "big" ? "vbig" : "vgrid", 20); b.classList.toggle("on", v !== "grid");
+      b.title = nx === "list" ? "Switch to list view" : nx === "big" ? "Switch to large cards" : "Switch to grid view";
+      b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", v !== "grid" ? "true" : "false");
+    }
+    requestAnimationFrame(() => refitPhotos(g));
   };
-  try { PS.view = localStorage.getItem("qpx-parts-view") === "list" ? "list" : "grid"; } catch (e) { PS.view = "grid"; }
+  try { const sv = localStorage.getItem("qpx-parts-view"); PS.view = sv === "list" || sv === "big" ? sv : "grid"; } catch (e) { PS.view = "grid"; }
   applyView();
+  if (mqWide.addEventListener) mqWide.addEventListener("change", applyView);
   $("#viewBtn").addEventListener("click", () => {
-    PS.view = PS.view === "list" ? "grid" : "list";
+    const modes = viewModes(), cur = modes.indexOf(PS.view) >= 0 ? PS.view : "grid";
+    PS.view = modes[(modes.indexOf(cur) + 1) % modes.length];
     try { localStorage.setItem("qpx-parts-view", PS.view); } catch (e) { /* storage unavailable */ }
     closeFloatingCards(); applyView();
   });
@@ -2270,10 +2799,10 @@ function renderPartsPage(view, query) {
   window.addEventListener("online", onOnline);
   routeCleanup = () => {
     clearTimeout(timer); if (gs) gs.removeEventListener("input", gInput);
-    window.removeEventListener("online", onOnline);
+    window.removeEventListener("online", onOnline); if (mqWide.removeEventListener) mqWide.removeEventListener("change", applyView);
     if (PS.io) PS.io.disconnect(); PS.io = null; if (PS.ctrl) PS.ctrl.abort(); PS.token++; PS.loading = false;
   };
-  renderChips(); setCount();
+  renderChips(); setCount(); paintAiBtns();
   loadParts(true);
   /* option lists and custom fields fill the chips as soon as they arrive */
   Promise.all([Opts.load(), Opts.loadDefs()]).then(() => { if ($("#chips")) renderChips(); });
@@ -2292,7 +2821,7 @@ async function dbWrite(make, row) {
   for (let i = 0; i < 3; i++) {
     r = await make(row);
     if (!r.error) return r;
-    const m = String(r.error.message || ""), col = ["custom_fields", "updated_at"].find((c) => m.indexOf(c) >= 0 && c in row);
+    const m = String(r.error.message || ""), col = ["custom_fields", "updated_at", "part_number"].find((c) => m.indexOf(c) >= 0 && c in row);
     if (!col) return r;
     row = Object.assign({}, row); delete row[col];
   }
@@ -2371,6 +2900,7 @@ const Stock = {
   }
 };
 function paintQty(card, q) {
+  const rq = card.querySelector(".rq"); if (rq) { rq.className = "rq " + stockStatus(q); const nb = rq.querySelector("b"); if (nb) nb.textContent = fmtNum(q); }
   const b = card.querySelector(".qb"); if (b) { b.className = "qb " + stockStatus(q); b.textContent = "Qty " + fmtNum(q); }
   const v = card.querySelector(".stepper .v"); if (v) v.textContent = fmtNum(q);
   card.querySelectorAll("dt").forEach((dt) => { if (dt.textContent === "Quantity" && dt.nextElementSibling) dt.nextElementSibling.textContent = fmtNum(q); });
@@ -2487,11 +3017,68 @@ document.addEventListener("pointerdown", (e) => { /* tap outside closes any open
   document.querySelectorAll(".pk .clist:not([hidden])").forEach((l) => { const w = l.parentElement; if (!w.contains(e.target)) w.dispatchEvent(new Event("pk-close")); });
 });
 
+/* ===== JS 13d0. AI PHOTO RECOGNITION (Gemini free key from Google AI Studio; stored in options.custom_fields.gemini_key) ===== */
+const AI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash"];
+const AI_PROMPT = `You are an expert identifier of used car parts for a UK car-parts business.
+All photos show ONE part: the whole part, close-ups of engraved/printed numbers, labels, barcodes, and possibly a handwritten note.
+Read every visible text carefully. Return ONLY JSON with exactly these keys:
+{"part_name_en": string|null, "category": string|null, "oem_part_number": string|null, "other_numbers": [{"value": string, "type": string, "source": string}], "part_manufacturer": string|null, "car_make": string|null, "car_model": string|null, "car_year": string|null, "position": string|null, "plate": string|null, "handwritten_note": string|null, "condition_notes": string|null, "confidence": number}
+Rules: oem_part_number is the CAR MAKER's number only (null if not clearly visible). other_numbers holds every other number seen (supplier number such as Autoliv/Bosch, model, approval, date code, barcode text) with type and where you read it. Copy numbers EXACTLY as printed, never invent a number. Use null when unknown. UK terms: O/S = offside = driver = RIGHT, N/S = nearside = passenger = LEFT, F = front, R = rear. part_name_en, category, car_make, position: use EXACTLY one of the preferred values given below when it fits, otherwise null. confidence is 0-100.`;
+const aiKey = () => String((Opts.data && Opts.data.custom && Opts.data.custom.gemini_key) || "").trim();
+const aiNorm = (v) => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]+/g, "");
+function aiMatch(list, v) {
+  const n = aiNorm(v); if (!n) return null;
+  const arr = (list || []).map(String);
+  const ex = arr.find((x) => aiNorm(x) === n); if (ex) return ex;
+  const part = arr.filter((x) => { const m = aiNorm(x); return m && (m.indexOf(n) >= 0 || n.indexOf(m) >= 0); });
+  return part.length === 1 ? part[0] : null;
+}
+function aiBase64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Could not read the photo")); r.readAsDataURL(blob); }); }
+function aiErr(status, msg) {
+  let t = "AI request failed (" + status + ").";
+  if (status === 400 && /api key/i.test(msg)) t = "The AI key is not valid.";
+  else if (status === 401 || status === 403) t = "The AI key was rejected.";
+  else if (status === 429) t = "The free AI limit was reached. Wait a minute and try again.";
+  else if (status >= 500) t = "Google is busy right now. Try again in a moment.";
+  else if (/location is not supported/i.test(msg)) t = "Google blocked the request for this location. If you use a VPN, turn it off.";
+  const e = new Error(t); e.status = status; e.badKey = status === 401 || status === 403 || (status === 400 && /api key/i.test(msg)); return e;
+}
+async function aiSetKey() {
+  if (!isAdmin()) { toast("The AI key is not set. Ask an admin to add it.", true); return false; }
+  const k = await promptDialog({ title: "AI key", label: "Paste the Gemini key from Google AI Studio", ok: "Save", check: (v) => v.length < 20 ? "That does not look like a key." : "" });
+  if (!k) return false;
+  const ok = await saveOpts({ custom_fields: Object.assign({}, (Opts.data && Opts.data.custom) || {}, { gemini_key: k }) });
+  if (ok) toast("AI key saved");
+  return ok;
+}
+async function aiExtract(blobs, lists) {
+  const imgs = await Promise.all(blobs.map(aiBase64));
+  const prompt = AI_PROMPT + "\nPreferred values: " + JSON.stringify(lists);
+  const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }].concat(imgs.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } }))) }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
+  let last = null;
+  for (const m of AI_MODELS) {
+    let res;
+    try { res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": aiKey() }, body }); }
+    catch (e) { throw new Error("Cannot reach Google. Check your internet connection."); }
+    const t = await res.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* not JSON */ }
+    if (res.ok) {
+      const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      const txt = parts.map((x) => x.text || "").join("").replace(/^\s*```json\s*|```\s*$/g, "");
+      try { const o = JSON.parse(txt); if (o && typeof o === "object") return o; } catch (e) { /* fall through */ }
+      throw new Error("The AI answer could not be understood. Try again.");
+    }
+    last = aiErr(res.status, (j && j.error && j.error.message) || t.slice(0, 200));
+    if (res.status === 404 || res.status === 429 || res.status >= 500) continue;
+    throw last;
+  }
+  throw last || new Error("AI is not available right now.");
+}
+
 /* ===== JS 13d. PART FORM (used by Add page and Edit dialog) ===== */
 function partForm(host, init, opt) {
   opt = opt || {};
-  const blank = () => ({ photos: [], barcode: "", name: "", type: "", make: "", model: "", year: "", quantity: opt.edit ? 0 : 1, position: "", direction: "", location: "", notes: "", custom: {} });
-  const fromPart = (p) => ({ photos: p.photos.map((u) => ({ url: u, src: u, file: null })), barcode: p.barcode, name: p.name, type: p.type, make: p.make, model: p.model,
+  const blank = () => ({ photos: [], barcode: "", partNumber: "", name: "", type: "", make: "", model: "", year: "", quantity: opt.edit ? 0 : 1, position: "", direction: "", location: "", notes: "", custom: {} });
+  const fromPart = (p) => ({ photos: p.photos.map((u) => ({ url: u, src: u, file: null })), barcode: p.barcode, partNumber: p.partNumber || "", name: p.name, type: p.type, make: p.make, model: p.model,
     year: p.year ? String(p.year) : "", quantity: p.quantity, position: p.position, direction: p.direction, location: p.location, notes: p.notes, custom: Object.assign({}, p.custom) });
   let F = init ? fromPart(init) : blank();
   const legacyName = init ? init.name : "";
@@ -2500,9 +3087,11 @@ function partForm(host, init, opt) {
   const row = (k, label, inner, cls) => '<div class="frow ' + (cls || "") + '" data-row="' + k + '"><label>' + label + "</label>" + inner + '<div class="err" data-err="' + k + '"></div></div>';
   host.innerHTML = '<div class="pf"><div class="frow"><label>' + esc(FL("photos", "Photos")) + ' <span class="opt">(first photo is Main)</span></label><div class="ph-grid" data-k="photos"></div>' +
     '<div class="ph-add"><button type="button" class="btn" data-k="cam">' + icon("camera") + 'Take photo</button><button type="button" class="btn" data-k="gal">' + icon("plus") + 'From gallery</button></div>' +
-    '<input type="file" accept="image/*" capture="environment" hidden data-k="camIn"><input type="file" accept="image/*" multiple hidden data-k="galIn"></div>' +
+    '<input type="file" accept="image/*" capture="environment" hidden data-k="camIn"><input type="file" accept="image/*" multiple hidden data-k="galIn">' +
+    (opt.edit ? "" : '<button type="button" class="btn primary" data-k="ai" style="margin-top:10px;width:100%">' + icon("sparkle") + 'Recognize part from photos</button><div class="hint" data-k="aiMsg" hidden></div>') + '</div>' +
     row("barcode", 'Barcode <span class="opt">(optional)</span>', '<div class="inl"><input class="field" data-k="barcode" type="text" autocomplete="off" autocapitalize="none" placeholder="Scan or type">' +
       (opt.edit ? "" : '<button type="button" class="icon-btn" data-k="scan" aria-label="Scan barcode">' + icon("scan") + "</button>") + "</div>") +
+    row("partNumber", 'Part number <span class="opt">(optional)</span>', '<input class="field" data-k="partNumber" type="text" autocomplete="off" autocapitalize="characters" placeholder="Car maker or manufacturer number">') +
     row("name", esc(FL("name", "Part name")) + " *", '<div class="combo"><input class="field" data-k="nameIn" type="text" autocomplete="off" placeholder="Search part name" role="combobox" aria-haspopup="listbox" aria-autocomplete="list" aria-expanded="false"><div class="clist" role="listbox" data-k="nameList" hidden></div></div>') +
     row("type", esc(FL("type", "Part type")) + ' <span class="opt">(optional)</span>', '<select class="field" data-k="type"></select>') +
     '<div class="fgrid">' + row("make", esc(FL("make", "Make")), '<select class="field" data-k="make"></select>') + row("model", esc(FL("model", "Model")), '<select class="field" data-k="model"></select>') +
@@ -2691,7 +3280,7 @@ function partForm(host, init, opt) {
     enhanceCore();
   }
   function paintAll() {
-    sel("barcode").value = F.barcode; sel("nameIn").value = F.name; sel("qty").value = F.quantity;
+    sel("barcode").value = F.barcode; sel("partNumber").value = F.partNumber; sel("nameIn").value = F.name; sel("qty").value = F.quantity;
     sel("location").value = F.location; sel("notes").value = F.notes;
     ["position", "direction"].forEach((k) => { const el = sel(k); if (el && el.tagName === "INPUT") el.value = F[k]; });
     drawPhotos(); refreshLists();
@@ -2741,7 +3330,7 @@ function partForm(host, init, opt) {
     if (el.dataset.cf) { F.custom[el.dataset.cf] = el.value; const r = el.closest(".frow"); if (r) r.classList.remove("bad"); return; }
     const k = el.dataset.k;
     if (k === "qty") { F.quantity = Math.max(0, parseInt(el.value, 10) || 0); clearErr("qty"); return; }
-    if (["barcode", "type", "make", "model", "year", "position", "direction", "location", "notes"].indexOf(k) < 0) return;
+    if (["barcode", "partNumber", "type", "make", "model", "year", "position", "direction", "location", "notes"].indexOf(k) < 0) return;
     F[k] = el.value;
     if (k === "make") {
       F.model = ""; fill("model", Opts.models(F.make), "", F.make ? "Select model" : "Select make first"); sel("model").disabled = !F.make;
@@ -2756,6 +3345,7 @@ function partForm(host, init, opt) {
     if (k === "qdec") setQty(F.quantity - 1); else if (k === "qinc") setQty(F.quantity + 1);
     else if (k === "cam") sel("camIn").click(); else if (k === "gal") sel("galIn").click();
     else if (k === "scan") openScanner((code) => api.setBarcode(code));
+    else if (k === "ai") runAI();
     else if (b.dataset.rm !== undefined) { const p = F.photos.splice(Number(b.dataset.rm), 1)[0]; if (p && p.file) URL.revokeObjectURL(p.src); drawPhotos(); }
     else if (b.dataset.main !== undefined) { const p = F.photos.splice(Number(b.dataset.main), 1)[0]; F.photos.unshift(p); drawPhotos(); }
   });
@@ -2772,6 +3362,50 @@ function partForm(host, init, opt) {
   sel("galIn").addEventListener("change", (e) => addFiles(e.target));
   paintAll();
   Opts.loadFacets().then(() => { if (host.isConnected) refreshLists(); }); /* legacy values become selectable */
+  /* AI: read the photos, then fill ONLY empty fields with values that exist in the app's lists. The user reviews before saving. */
+  async function runAI() {
+    const b = sel("ai"), msg = sel("aiMsg"), html0 = b.innerHTML;
+    const files = F.photos.filter((x) => x.file).slice(0, 4).map((x) => x.file);
+    if (!files.length) { toast("Add a photo first", true); return; }
+    if (!navigator.onLine) { toast("You are offline", true); return; }
+    if (!aiKey() && !(await aiSetKey())) return;
+    b.disabled = true; b.textContent = "Reading photos..."; msg.hidden = true;
+    try {
+      const r = await aiExtract(files, { part_name: Opts.names(), part_type: Opts.types(), make: Opts.makes(), position: o.position });
+      const done = [], miss = [];
+      if (r.part_name_en && !F.name) { const n = aiMatch(Opts.names(), r.part_name_en); if (n) { F.name = n; done.push("name"); } else miss.push("name: " + r.part_name_en); }
+      if (r.category && !F.type) { const tl = Opts.types(F.name), t = aiMatch(tl.length ? tl : Opts.types(), r.category); if (t) { F.type = t; done.push("type"); } else miss.push("type: " + r.category); }
+      if (r.car_make && !F.make) {
+        const m = aiMatch(Opts.makes(), r.car_make);
+        if (m) {
+          F.make = m; F.model = ""; Opts.visibleDefs().forEach((d) => { if (d.depends_on === "vehicle") delete F.custom[d.id]; }); done.push("make");
+          if (r.car_model) { const md = aiMatch(Opts.models(m), r.car_model); if (md) { F.model = md; done.push("model"); } else miss.push("model: " + r.car_model); }
+        } else miss.push("make: " + r.car_make);
+      }
+      const yr = String(r.car_year || "").match(/\d{4}/);
+      if (yr && !F.year) { const y = aiMatch(Opts.years().map(String), yr[0]); if (y) { F.year = y; done.push("year"); } else miss.push("year: " + yr[0]); }
+      if (r.position && !F.position) { const pl = o.position; if (pl.length) { const ps = aiMatch(pl, r.position); if (ps) { F.position = ps; done.push("position"); } else miss.push("position: " + r.position); } else { F.position = String(r.position); done.push("position"); } }
+      const others = (Array.isArray(r.other_numbers) ? r.other_numbers : []).filter((x) => x && x.value);
+      let pn = r.oem_part_number ? String(r.oem_part_number) : "", used = "";
+      if (!pn) { const sup = others.find((x) => /supplier|manufactur|part/i.test(String(x.type || ""))); if (sup) { pn = String(sup.value); used = pn; } }
+      if (pn && !F.partNumber) { F.partNumber = pn; done.push("part number"); }
+      const lines = [];
+      others.forEach((x) => { if (String(x.value) !== pn) lines.push(x.value + " (" + [x.type, x.source].filter(Boolean).join(", ") + ")"); });
+      if (r.part_manufacturer) lines.push("Manufacturer: " + r.part_manufacturer);
+      if (r.plate) lines.push("Plate: " + r.plate);
+      if (r.handwritten_note) lines.push("Handwritten note: " + r.handwritten_note);
+      if (r.condition_notes) lines.push("Condition: " + r.condition_notes);
+      if (lines.length && !/^AI:/m.test(F.notes)) { F.notes = (F.notes ? F.notes + "\n" : "") + "AI: " + lines.join("; "); done.push("notes"); }
+      clearErr("name"); paintAll(); change();
+      const conf = isFinite(Number(r.confidence)) ? " Confidence " + Math.round(Number(r.confidence)) + "%." : "";
+      msg.textContent = (done.length ? "Filled: " + done.join(", ") + ". Please review before saving." : "Nothing new to fill.") + conf + (miss.length ? " Not in your lists (use + Add if needed): " + miss.join("; ") + "." : "");
+      msg.hidden = false; toast(done.length ? "Photos read. Review the fields." : "Nothing new to fill");
+    } catch (e) {
+      msg.textContent = errText(e); msg.hidden = false; toast(errText(e), true);
+      if (e.badKey && isAdmin()) await aiSetKey();
+    }
+    b.disabled = false; b.innerHTML = html0;
+  }
   const api = {
     setBarcode(code) { F.barcode = code; sel("barcode").value = code; change(); },
     values() {
@@ -2782,7 +3416,7 @@ function partForm(host, init, opt) {
         c[k] = ft === "number" && isFinite(Number(v)) ? Number(v) : v;
       });
       const y = parseInt(F.year, 10);
-      return { name: F.name.trim(), type: F.type, make: F.make, model: F.model, year: isFinite(y) ? y : null, barcode: F.barcode.trim(), quantity: F.quantity,
+      return { name: F.name.trim(), type: F.type, make: F.make, model: F.model, year: isFinite(y) ? y : null, barcode: F.barcode.trim(), partNumber: F.partNumber.trim(), quantity: F.quantity,
         position: String(F.position).trim(), direction: String(F.direction).trim(), location: F.location.trim(), notes: F.notes.trim(), photos: F.photos.slice(), custom: c };
     },
     validate() {
@@ -3102,6 +3736,7 @@ Object.assign(ICONS, {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   vlist: '<path d="M4 5h6v5H4zM4 14h6v5H4zM14 7h6M14 17h6"/>',
   vgrid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  vbig: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V13H4zM4 17h10M4 20.5h6"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   print: '<path d="M7 9V4h10v5M7 18H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/>'
 });
@@ -3117,7 +3752,7 @@ const csvCell = (v) => {
   if (/^[=+@\t\r-]/.test(s) && isNaN(Number(s))) s = "'" + s;
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
-const CSV_COLS = ["Part", "Type", "Make", "Model", "Year", "Position", "Direction", "Location", "Quantity", "Barcode", "Notes", "Created"];
+const CSV_COLS = ["Part", "Type", "Make", "Model", "Year", "Position", "Direction", "Location", "Quantity", "Barcode", "Part number", "Notes", "Created"];
 let csvBusy = false;
 /* ONE shared export (top-bar icon and Reports button): every part, read in batches of 1000 */
 async function exportPartsCSV() {
@@ -3127,7 +3762,7 @@ async function exportPartsCSV() {
   try {
     const rows = await fetchAll((a, b) => sb.from("parts").select("*").order("created_at", { ascending: false }).order("id").range(a, b));
     const out = [CSV_COLS.join(",")];
-    rows.map(rowToPart).forEach((p) => out.push([p.name, p.type, p.make, p.model, p.year || "", p.position, p.direction, p.location, p.quantity, p.barcode, p.notes,
+    rows.map(rowToPart).forEach((p) => out.push([p.name, p.type, p.make, p.model, p.year || "", p.position, p.direction, p.location, p.quantity, p.barcode, p.partNumber, p.notes,
       p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : ""].map(csvCell).join(",")));
     downloadBlob("quality-part-x-parts-" + dayKey(new Date()) + ".csv", "\ufeff" + out.join("\r\n"));
     toast("Exported " + fmtNum(rows.length) + " parts");
@@ -3198,13 +3833,13 @@ async function exportExcel(withPhotos) {
     const wb = new lib.Workbook(); wb.creator = "Quality Part X"; wb.created = new Date();
     const ws = wb.addWorksheet("Inventory", { views: [{ state: "frozen", ySplit: 1 }] });
     const cols = [["Part", "name", 28], ["Type", "type", 22], ["Make", "make", 16], ["Model", "model", 16], ["Year", "year", 8], ["Position", "position", 12], ["Direction", "direction", 12],
-      ["Location", "location", 18], ["Quantity", "quantity", 10], ["Barcode", "barcode", 18], ["Notes", "notes", 36], ["Created", "created", 12]];
+      ["Location", "location", 18], ["Quantity", "quantity", 10], ["Barcode", "barcode", 18], ["Part number", "partNumber", 20], ["Notes", "notes", 36], ["Created", "created", 12]];
     if (withPhotos) cols.unshift(["Photo", "photo", 20]);
     ws.columns = cols.map((c) => ({ header: c[0], key: c[1], width: c[2] }));
     ws.getRow(1).font = { bold: true }; ws.getRow(1).alignment = { vertical: "middle" };
     parts.forEach((p, i) => {
       const r = ws.addRow({ name: p.name, type: p.type, make: p.make, model: p.model, year: p.year || null, position: p.position, direction: p.direction, location: p.location,
-        quantity: p.quantity, barcode: p.barcode, notes: p.notes, created: p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : "" });
+        quantity: p.quantity, barcode: p.barcode, partNumber: p.partNumber, notes: p.notes, created: p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : "" });
       r.alignment = { vertical: "middle", wrapText: true };
       if (withPhotos) r.height = 84;
       const t = thumbs[i];
@@ -3940,6 +4575,8 @@ function buildShell() {
   const uname = state.user ? state.user.username : "";
   $("#sidebar").innerHTML = '<div class="logo">' + logo + "</div><nav>" + ["home", "parts", "add", "settings"].map(link).join("") + "</nav>" +
     (isAdmin() ? '<div class="div">Admin</div><nav>' + ["reports", "employees"].map(link).join("") + "</nav>" : "") +
+    '<div class="aisb"><button class="sbtn ai-toggle" data-ai-toggle type="button">' + icon("sparkle", 20) + "<span>AI Mode</span><i class=\"sw\"></i></button>" +
+    '<button class="sbtn" data-ai-link type="button" role="switch">' + icon("search", 20) + "<span>Link info with number</span><i class=\"sw\"></i></button></div>" +
     '<div class="foot"><div class="user"><div class="avatar">' + esc(uname.charAt(0).toUpperCase() || "?") + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(uname) + "</div>" +
     '<div class="muted" style="font-size:12px;line-height:16px">' + roleLabel(state.role) + "</div></div>" +
     '<button class="icon-btn" id="signOutD" aria-label="Sign out">' + icon("logout") + '</button></div><div class="ver">Quality Part X - v' + APP_VERSION + "</div></div>";
@@ -3949,6 +4586,7 @@ function buildShell() {
     '<a href="#/settings" data-route="settings">' + icon("settings") + "<span>Settings</span></a>" +
     '<button class="nb" id="moreBtn" aria-haspopup="dialog">' + icon("more") + "<span>More</span></button>";
   $("#fab").innerHTML = icon("plus");
+  paintAiBtns(); paintAiLink();
 }
 function openMore() {
   const item = (n) => '<a class="menu-item" href="#/' + n + '" data-close>' + icon(ROUTES[n].icon) + "<span>" + ROUTES[n].title + "</span></a>";
@@ -4304,5 +4942,301 @@ start();
 })();
 </script>
 
+
+
+<!-- ===== QPX AI CHAT (robot assistant). Talks only to the edge function `ai-chat`. Edits go to ai_scan_edits after the employee approves in the chat. ===== -->
+<style>
+/* ===== CSS CHAT ===== */
+#qc-btn { position:fixed; z-index:32; inset-inline-end:16px; bottom:calc(var(--bnav-h) + 84px + env(safe-area-inset-bottom,0px)); width:56px; height:56px; padding:0; border-radius:50%;
+  border:1px solid var(--border-subtle); background:var(--surface-solid); box-shadow:var(--shadow-modal); display:grid; place-items:center; }
+#qc-btn .qr { width:40px; height:44px; }
+@media (min-width:1024px) { #qc-btn { bottom:24px; inset-inline-end:24px; } }
+body.guest #qc-btn, body.guest #qc, body.qc-open #qc-btn { display:none; }
+#qc { position:fixed; z-index:45; inset:auto 0 0 0; height:min(82dvh,680px); display:flex; flex-direction:column; background:var(--surface-solid); color:var(--text);
+  border:1px solid var(--border-subtle); border-radius:20px 20px 0 0; box-shadow:var(--shadow-modal); transform:translateY(105%); visibility:hidden; transition:transform .25s ease, visibility .25s; }
+#qc.open { transform:none; visibility:visible; }
+@media (min-width:1024px) { #qc { inset:auto; inset-inline-end:24px; bottom:24px; width:400px; height:620px; border-radius:20px; } }
+.qc-h { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--border-subtle); }
+.qc-r { width:40px; height:44px; flex:none; }
+.qc-ht { flex:1; min-width:0; display:flex; flex-direction:column; line-height:18px; }
+.qc-ht b { font-size:15px; } .qc-ht span { font-size:12px; color:var(--muted); }
+.qc-l { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; overscroll-behavior:contain; }
+.qm { max-width:88%; padding:10px 12px; border-radius:16px; font-size:14px; line-height:20px; overflow-wrap:anywhere; animation:qmin .2s ease; }
+@keyframes qmin { from { opacity:0; transform:translateY(6px); } }
+.qm.bot { align-self:flex-start; background:var(--surface); border:1px solid var(--border-subtle); border-end-start-radius:4px; width:min(88%,340px); }
+.qm.me { align-self:flex-end; background:var(--accent); color:var(--on-accent); border-end-end-radius:4px; white-space:pre-wrap; }
+.qm.me::before { content:attr(data-t); }
+.qm p { margin:0 0 8px; } .qm p:last-child { margin:0; }
+.qnote { color:var(--muted); font-size:13px; }
+.qcard { display:flex; gap:10px; margin:6px 0 8px; padding:8px; border-radius:12px; background:var(--surface-solid); border:1px solid var(--border-subtle); }
+.qph { width:64px; height:64px; flex:none; border-radius:10px; overflow:hidden; background:var(--accent-12); display:grid; place-items:center; color:var(--muted); }
+.qph img { width:100%; height:100%; object-fit:cover; display:block; }
+.qcb { min-width:0; display:flex; flex-direction:column; gap:1px; font-size:13px; line-height:18px; }
+.qcb b { font-size:14px; } .qcb span { color:var(--muted); }
+.qpn { direction:ltr; unicode-bidi:plaintext; font-variant-numeric:tabular-nums; }
+.qrow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:3px; } .qrow i { font-style:normal; font-size:12px; color:var(--muted); }
+.qbtns { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.qbtns .btn { min-height:38px; padding:0 14px; font-size:13px; }
+.qbtns[data-done] .btn { opacity:.45; pointer-events:none; }
+.qchg { list-style:none; margin:0 0 6px; padding:0; display:flex; flex-direction:column; gap:4px; font-size:13px; }
+.qchg li { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; padding:6px 8px; border-radius:8px; background:var(--accent-12); }
+.qf { font-weight:600; } .qchg s { color:var(--muted); } .qchg em { font-style:normal; color:var(--muted); }
+.qm.typing { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+.qdots { display:inline-flex; gap:4px; } .qdots i { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:qd 1s infinite ease-in-out; }
+.qdots i:nth-child(2) { animation-delay:.15s; } .qdots i:nth-child(3) { animation-delay:.3s; }
+@keyframes qd { 0%,80%,100% { transform:scale(.5); opacity:.4; } 40% { transform:scale(1); opacity:1; } }
+.qc-f { display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--border-subtle); }
+.qc-f .field { flex:1; min-width:0; }
+.qc-f .btn { width:44px; padding:0; }
+[dir="rtl"] .qc-f .btn svg { transform:scaleX(-1); }
+/* robot: Q = round head with gear ring, P = torso, X = the two diagonal arms */
+.qr { overflow:visible; display:block; }
+.qr-all { transform-box:fill-box; transform-origin:50% 100%; animation:qrb 3.2s ease-in-out infinite; }
+@keyframes qrb { 50% { transform:translateY(-3px); } }
+.qr-eyes { transform-box:fill-box; transform-origin:center; animation:qrk 4.5s infinite; }
+@keyframes qrk { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
+.qr-gear, .qr-head { transform-box:fill-box; transform-origin:center; }
+.qr-arm { transform-box:fill-box; }
+.qr-arm.l { transform-origin:100% 0; } .qr-arm.r { transform-origin:0 0; }
+.qr.think .qr-gear { animation:qrg 1.6s linear infinite; }
+@keyframes qrg { to { transform:rotate(360deg); } }
+.qr.think .qr-eyes { animation:qrs 1.1s ease-in-out infinite; }
+@keyframes qrs { 0%,100% { transform:translateX(-4px); } 50% { transform:translateX(4px); } }
+.qr.think .qr-arm.l { animation:qra .5s ease-in-out infinite alternate; }
+@keyframes qra { to { transform:rotate(14deg); } }
+.qr.found .qr-head { filter:drop-shadow(0 0 5px var(--logo-accent)); }
+.qr.found .qr-arm.r { animation:qrw .45s ease-in-out 4; }
+@keyframes qrw { 50% { transform:rotate(-28deg); } }
+.qr.sad .qr-head { transform:rotate(-9deg); transform-origin:50% 100%; }
+.qr.sad .qr-eyes { animation:none; transform:translateY(4px) scaleY(.7); }
+@media print { #qc, #qc-btn { display:none !important; } }
+</style>
+<script>
+/* ===== JS CHAT ===== */
+(function () {
+  "use strict";
+  const S = { uid: null, greeted: false, busy: false, prev: null, hist: [], q: [], cur: null, timers: [] };
+  const ar = () => L.lang === "ar";
+  const T = (en, a) => (ar() ? a : en);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const mk = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; };
+  const ROBOT = '<svg class="qr" viewBox="0 0 120 130" aria-hidden="true"><g class="qr-all">' +
+    '<g class="qr-arm l"><line x1="52" y1="86" x2="30" y2="106" stroke="var(--logo-main)" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="108" r="6" fill="var(--logo-accent)"/></g>' +
+    '<g class="qr-arm r"><line x1="86" y1="86" x2="108" y2="106" stroke="var(--logo-main)" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="108" r="6" fill="var(--logo-accent)"/></g>' +
+    '<rect x="52" y="72" width="11" height="44" rx="5.5" fill="var(--logo-main)"/><circle cx="70" cy="89" r="13" fill="none" stroke="var(--logo-main)" stroke-width="9"/>' +
+    '<g class="qr-head"><circle class="qr-gear" cx="60" cy="38" r="33" fill="none" stroke="var(--logo-main)" stroke-width="4" stroke-dasharray="7 5"/>' +
+    '<circle cx="60" cy="38" r="24" fill="var(--surface-solid)" stroke="var(--logo-main)" stroke-width="8"/>' +
+    '<g class="qr-eyes"><circle cx="51" cy="38" r="4.5" fill="var(--logo-accent)"/><circle cx="69" cy="38" r="4.5" fill="var(--logo-accent)"/></g>' +
+    '<line x1="77" y1="55" x2="87" y2="65" stroke="var(--logo-accent)" stroke-width="8" stroke-linecap="round"/></g></g></svg>';
+  const IC_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const IC_SEND = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  const GREET = {
+    en: {
+      m: ["Good morning {n}, I'm the QPX smart assistant. What are you looking for?", "Good morning {n}! QPX assistant here. Which part can I find for you?"],
+      d: ["Hello {n}, I'm the QPX smart assistant. What are you looking for?", "Good afternoon {n}! Tell me which part you need."],
+      e: ["Good evening {n}, I hope you're doing well. What are you looking for?", "Good evening {n}! QPX assistant here. Which part do you need?"],
+      n: ["Hello {n}, working late? Tell me which part you need.", "Hi {n}, QPX assistant here. What are you looking for?"]
+    },
+    ar: {
+      m: ["صباح الخير {n}، معك مساعد QPX الذكي. عن ماذا تبحث لأساعدك؟", "صباح النور {n}! معك مساعد QPX. أي قطعة أبحث لك عنها؟"],
+      d: ["أهلاً {n}، معك مساعد QPX الذكي. عن ماذا تبحث؟", "طاب يومك {n}! أخبرني أي قطعة تحتاج."],
+      e: ["مساء الخير {n}، أتمنى أن تكون بأفضل حال. عن ماذا تبحث؟", "مساء النور {n}! معك مساعد QPX. أي قطعة تحتاج؟"],
+      n: ["أهلاً {n}، تعمل متأخراً اليوم؟ أخبرني أي قطعة تحتاج.", "مرحباً {n}، معك مساعد QPX. عن ماذا تبحث؟"]
+    }
+  };
+  const period = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "m" : h < 17 ? "d" : h < 22 ? "e" : "n"; };
+  const FLD = { name: ["Name", "الاسم"], type: ["Type", "النوع"], make: ["Make", "الشركة"], model: ["Model", "الموديل"], year: ["Year", "السنة"], position: ["Position", "الموضع"], direction: ["Direction", "الاتجاه"], partNumber: ["Part number", "رقم القطعة"], notes: ["Notes", "الملاحظات"] };
+  const fld = (k) => (FLD[k] ? T(FLD[k][0], FLD[k][1]) : k);
+
+  /* ---- DOM ---- */
+  const btn = mk('<button id="qc-btn" type="button">' + ROBOT + "</button>");
+  const panel = mk('<section id="qc" role="dialog" aria-modal="false" aria-labelledby="qc-t"><header class="qc-h"><span class="qc-r">' + ROBOT + '</span><div class="qc-ht"><b id="qc-t"></b><span id="qc-s"></span></div>' +
+    '<button class="icon-btn" id="qc-x" type="button">' + IC_X + '</button></header><div class="qc-l" id="qc-l" aria-live="polite"></div>' +
+    '<form class="qc-f" id="qc-f" autocomplete="off"><input class="field" id="qc-i" maxlength="500" dir="auto" enterkeyhint="send"><button class="btn primary" id="qc-send" type="submit">' + IC_SEND + "</button></form></section>");
+  document.body.appendChild(btn); document.body.appendChild(panel);
+  const list = panel.querySelector("#qc-l"), input = panel.querySelector("#qc-i");
+
+  function paintStatic() {
+    panel.querySelector("#qc-t").textContent = T("QPX Assistant", "مساعد QPX");
+    panel.querySelector("#qc-s").textContent = T("Searches the real stock", "يبحث في المخزون الحقيقي");
+    input.placeholder = T("Type your message…", "اكتب رسالتك…");
+    btn.setAttribute("aria-label", T("Open QPX assistant", "فتح مساعد QPX"));
+    panel.querySelector("#qc-x").setAttribute("aria-label", T("Close", "إغلاق"));
+    panel.querySelector("#qc-send").setAttribute("aria-label", T("Send", "إرسال"));
+  }
+  new MutationObserver(paintStatic).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  paintStatic();
+
+  const robots = () => document.querySelectorAll(".qr");
+  let foundT = 0;
+  function rb(s) {
+    clearTimeout(foundT);
+    robots().forEach((r) => { r.classList.remove("think", "found", "sad"); if (s) r.classList.add(s); });
+    if (s === "found" || s === "sad") foundT = setTimeout(() => { if (!S.busy) rb(""); }, 2600);
+  }
+  const scroll = () => { list.scrollTop = list.scrollHeight; };
+  function bot(html, p) { const m = mk('<div class="qm bot">' + html + "</div>"); if (p) m._p = p; list.appendChild(m); scroll(); return m; }
+  function me(t) { const m = mk('<div class="qm me" role="note"></div>'); m.dataset.t = t; m.setAttribute("aria-label", t); list.appendChild(m); scroll(); }
+  const say = (t) => bot("<p>" + esc(t) + "</p>");
+
+  const qtyChip = (n) => '<span class="chip ' + (typeof stockStatus === "function" ? stockStatus(n) : "") + ' tn">' + T("Qty ", "الكمية ") + esc(n) + "</span>";
+  function card(c) {
+    const veh = [c.make, c.model, c.year].filter(Boolean).join(" ");
+    const sub = [c.type, c.position, c.direction].filter(Boolean).join(" · ");
+    return '<div class="qcard"><div class="qph">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="" loading="lazy">' : icon("camera")) + '</div><div class="qcb"><b>' + esc(c.name || "-") + "</b>" +
+      (veh ? "<span>" + esc(veh) + "</span>" : "") + (sub ? "<span>" + esc(sub) + "</span>" : "") + (c.partNumber ? '<span class="qpn">' + esc(c.partNumber) + "</span>" : "") +
+      '<span class="qrow">' + qtyChip(c.quantity) + (c.location ? "<i>" + esc(c.location) + "</i>" : "") + "</span></div></div>";
+  }
+  const B = (a, label, primary) => '<button type="button" class="btn' + (primary ? " primary" : "") + '" data-a="' + a + '">' + esc(label) + "</button>";
+  const BTNS = (h) => '<div class="qbtns">' + h + "</div>";
+
+  /* ---- search flow (the employee's "not this one" is handled here, no AI call) ---- */
+  function showNext(lead) {
+    const c = S.q.shift();
+    if (!c) { rb("sad"); say(T("That was every result I found. Try adding the car model, the year or a part number.", "هذه كل النتائج التي وجدتها. جرّب إضافة الموديل أو السنة أو رقم القطعة.")); return; }
+    S.cur = c;
+    const name = [c.name, c.make, c.model, c.year].filter(Boolean).join(" ");
+    let h = "<p>" + esc(lead) + " <b>" + esc(name) + "</b></p>" + card(c);
+    if (c.quantity <= 0) h += '<p class="qnote">' + esc(T("Currently out of stock.", "غير متوفرة حالياً في المخزون.")) + "</p>";
+    if (S.q.length) h += '<p class="qnote">' + esc(T("If this is not it, I have " + S.q.length + " more.", "إن لم تكن هذه، لدي " + S.q.length + " نتائج أخرى.")) + "</p>";
+    h += BTNS(B("yes", T("Yes, this one", "نعم، هذه"), true) + B("no", T("Not this", "ليست هذه")) + B("open", T("Open card", "فتح البطاقة")));
+    rb("found");
+    bot(h, { c });
+  }
+  function openCard(c) {
+    if (!AIMODE.on) { AIMODE.on = true; try { localStorage.setItem("qpx-ai-mode", "1"); } catch (e) { /* storage unavailable */ } if (typeof paintAiBtns === "function") paintAiBtns(); document.dispatchEvent(new CustomEvent("qpx-ai-mode", { detail: true })); }
+    closeChat();
+    PS.focusBarcode = ""; PS.focusId = c.id;
+    const h = "#/parts?q=" + encodeURIComponent(c.partNumber || c.name);
+    if (location.hash === h) render(); else location.hash = h;
+  }
+
+  /* ---- edit flow: the robot brings the card with Approve / Reject ---- */
+  function proposal(r) {
+    const lis = (r.changes || []).map((x) => '<li><span class="qf">' + esc(fld(x.field)) + "</span><s>" + esc(x.from || "—") + "</s> <em>→</em> <b>" + esc(x.to) + "</b></li>").join("");
+    let h = "<p>" + esc(T("Do you approve this change?", "هل توافق على هذا التعديل؟")) + "</p>" + card(r.part) + '<ul class="qchg">' + lis + "</ul>";
+    if (r.rejected && r.rejected.length) h += '<p class="qnote">' + esc(T("I could not use: ", "لم أستطع استخدام: ") + r.rejected.map(fld).join(", ")) + "</p>";
+    h += '<p class="qnote">' + esc(T("It is saved in AI Mode only. The original part is not changed.", "يُحفظ في وضع AI فقط، والقطعة الأصلية لا تتغير.")) + "</p>";
+    h += BTNS(B("ok", T("Approve", "موافقة"), true) + B("rj", T("Reject", "رفض")));
+    rb("found");
+    bot(h, { part: r.part, changes: r.changes });
+  }
+  async function applyEdit(m) {
+    const p = m._p;
+    rb("think"); S.busy = true;
+    try {
+      const fields = {}; p.changes.forEach((x) => { fields[x.field] = x.to; });
+      const r = await call({ action: "apply_edit", part_id: p.part.id, fields });
+      if (r.code === "edit_done") {
+        try {
+          if (typeof AIS !== "undefined" && AIS.edits) AIS.edits.set(p.part.id, Object.assign({}, AIS.edits.get(p.part.id) || {}, r.fields || fields));
+          if (typeof AIX !== "undefined") AIX.at = 0;
+          if (AIMODE.on && $("#pgrid") && typeof loadParts === "function") loadParts(true);
+        } catch (e) { /* cache refresh is best effort */ }
+        rb("found"); say(T("Done. The change is saved in AI Mode.", "تم. حُفظ التعديل في وضع AI."));
+      } else { rb("sad"); say(failText(r.code)); }
+    } catch (e) { rb("sad"); say(failText(e.message)); }
+    S.busy = false;
+  }
+
+  /* ---- server calls ---- */
+  async function call(body) {
+    if (!sb) throw new Error("net");
+    const res = await sb.functions.invoke("ai-chat", { body });
+    if (res.error) { const st = res.error.context && res.error.context.status; throw new Error(st === 401 || st === 403 ? "auth" : "net"); }
+    return res.data || {};
+  }
+  function failText(code) {
+    switch (code) {
+      case "auth": case "forbidden": return T("Your session ended. Please sign in again.", "انتهت جلستك. سجّل الدخول من جديد.");
+      case "no_key": case "llm_key": return T("The assistant is not set up yet (AI key missing or not valid). Please tell the admin.", "المساعد غير مُعدّ بعد (مفتاح الذكاء الاصطناعي ناقص أو غير صالح). أخبر المدير.");
+      case "llm_limit": return T("The AI service is busy right now. Try again in a minute.", "خدمة الذكاء الاصطناعي مشغولة الآن. جرّب بعد دقيقة.");
+      case "rate_limited": return T("You reached the hourly limit of messages. Please try again later.", "وصلت إلى الحد الأقصى للرسائل في الساعة. حاول لاحقاً.");
+      case "edit_not_found": return T("I could not find that part.", "لم أجد هذه القطعة.");
+      case "edit_invalid": return T("Nothing to change, or I could not understand the change. You can edit: name, type, make, model, year, position, direction, part number, notes.", "لا يوجد ما يتغير، أو لم أفهم التعديل. يمكنني تعديل: الاسم، النوع، الشركة، الموديل، السنة، الموضع، الاتجاه، رقم القطعة، الملاحظات.");
+      case "net": return T("I could not reach the assistant. Check the connection and try again.", "تعذر الوصول إلى المساعد. تحقق من الاتصال وحاول مجدداً.");
+      default: return T("Something went wrong. Please try again.", "حدث خطأ. حاول مرة أخرى.");
+    }
+  }
+  function handle(r, text) {
+    switch (r.code) {
+      case "search": {
+        S.prev = r.spec || null; S.q = (r.results || []).slice();
+        if (!S.q.length) { rb("sad"); say(T("We don't have that in stock.", "لا يوجد لدينا في المخزون.")); return "not in stock"; }
+        showNext(T("I think you mean:", "أعتقد أنك تقصد:")); return "showed a result";
+      }
+      case "edit_proposal": proposal(r); return "proposed an edit";
+      case "edit_ambiguous": {
+        const items = (r.results || []).map((c, i) => card(c) + BTNS(B("pick" + i, T("Choose this one", "اختر هذه"), true))).join("");
+        rb("found"); bot("<p>" + esc(T("Several parts match that number. Which one?", "عدة قطع تطابق هذا الرقم. أيّها تقصد؟")) + "</p>" + items, { list: r.results, changes: r.changes });
+        return "asked which part";
+      }
+      case "edit_not_found": rb("sad"); say(T("I could not find a part with the number ", "لم أجد قطعة بالرقم ") + (r.partNumber || "")); return "part not found";
+      case "edit_invalid": rb("sad"); say(failText("edit_invalid")); return "invalid edit";
+      case "not_understood": rb("sad"); say(T("I did not understand. Tell me the part and the car, for example “wheel for Corolla 2019”, or a part number and what to change.", "لم أفهم. أخبرني بالقطعة والسيارة، مثل «جنط كورولا 2019»، أو برقم القطعة وما تريد تغييره.")); return "not understood";
+      default: rb("sad"); say(failText(r.code)); return "error";
+    }
+  }
+
+  async function send(text) {
+    text = String(text || "").trim();
+    if (!text || S.busy) return;
+    me(text); input.value = "";
+    S.busy = true; rb("think");
+    const tp = mk('<div class="qm bot typing"><span class="qdots"><i></i><i></i><i></i></span><span class="qs"></span></div>');
+    const qs = tp.querySelector(".qs"); qs.textContent = T("Thinking…", "أفكر…");
+    list.appendChild(tp); scroll();
+    S.timers.push(setTimeout(() => { qs.textContent = T("Searching the stock…", "أبحث في المخزون…"); }, 1500), setTimeout(() => { qs.textContent = T("Comparing results…", "أقارن النتائج…"); }, 3500));
+    let sum = "";
+    try {
+      const r = await call({ action: "chat", message: text, lang: L.lang, history: S.hist.slice(-4), prev: S.prev, exclude: [] });
+      S.timers.forEach(clearTimeout); S.timers = []; tp.remove();
+      sum = handle(r, text);
+    } catch (e) { S.timers.forEach(clearTimeout); S.timers = []; tp.remove(); rb("sad"); say(failText(e.message)); sum = "error"; }
+    S.hist.push({ role: "user", text }, { role: "assistant", text: sum }); S.hist = S.hist.slice(-8);
+    S.busy = false;
+  }
+
+  /* ---- open / close ---- */
+  function greet() {
+    S.greeted = true;
+    const t = pick(GREET[ar() ? "ar" : "en"][period()]).replace("{n}", (state.user && state.user.username) || "");
+    say(t); rb("found");
+  }
+  function openChat() {
+    if (!state.user) return;
+    if (S.uid !== state.user.id) { S.uid = state.user.id; S.greeted = false; S.prev = null; S.hist = []; S.q = []; list.innerHTML = ""; }
+    paintStatic(); panel.classList.add("open"); document.body.classList.add("qc-open");
+    if (!S.greeted) greet();
+    scroll(); if (window.matchMedia && window.matchMedia("(min-width:1024px)").matches) input.focus();
+  }
+  function closeChat() { panel.classList.remove("open"); document.body.classList.remove("qc-open"); }
+  btn.addEventListener("click", openChat);
+  panel.querySelector("#qc-x").addEventListener("click", closeChat);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open") && !document.querySelector(".overlay")) closeChat(); });
+  panel.querySelector("#qc-f").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const m = b.closest(".qm"), p = m && m._p, a = b.dataset.a, row = b.closest(".qbtns");
+    if (!p || S.busy) return;
+    if (a === "open") { openCard(p.c); return; }
+    if (row) row.setAttribute("data-done", "1");
+    if (a === "yes") { rb("found"); say(T("Glad I could help. Anything else?", "سعيد بمساعدتك. هل تحتاج شيئاً آخر؟")); }
+    else if (a === "no") showNext(T("Okay, how about this one:", "حسناً، ماذا عن هذه:"));
+    else if (a === "ok") applyEdit(m);
+    else if (a === "rj") { rb(""); say(T("Okay, cancelled. Nothing was changed.", "حسناً، أُلغي التعديل. لم يتغير شيء.")); }
+    else if (a.indexOf("pick") === 0) pickPart(p, Number(a.slice(4)));
+  });
+  async function pickPart(p, i) {
+    const c = p.list && p.list[i]; if (!c) return;
+    S.busy = true; rb("think");
+    try { const r = await call({ action: "propose_edit", part_id: c.id, changes: p.changes || {}, lang: L.lang }); handle(r); }
+    catch (e) { rb("sad"); say(failText(e.message)); }
+    S.busy = false;
+  }
+})();
+</script>
 
 </body></html>
