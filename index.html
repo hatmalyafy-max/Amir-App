@@ -3651,7 +3651,7 @@ async function openEditPart(p) {
 
 /* ===== JS 13g0. HOME HERO HELPERS (stock ring, AI confidence capsules, count-up) ===== */
 (function () {
-  const add = { "Stock overview": "نظرة على المخزون", "Reviewed by AI": "راجعها الذكاء الاصطناعي", "Stock at a glance": "المخزون بنظرة", "Live": "مباشر", "Register a new part": "سجّل قطعة جديدة", "Take a part out": "اصرف من المخزون",
+  const add = { "Stock overview": "نظرة على المخزون", "Reviewed by AI": "راجعها الذكاء الاصطناعي", "Stock at a glance": "المخزون بنظرة", "Turn on AI Mode to see results": "فعّل وضع الذكاء الاصطناعي لعرض النتائج", "Live": "مباشر", "Register a new part": "سجّل قطعة جديدة", "Take a part out": "اصرف من المخزون",
     "By name or number": "بالاسم أو الرقم", "Stock and activity": "المخزون والنشاط", "AI reading confidence": "ثقة قراءة الذكاء الاصطناعي", "Not read": "لم تُقرأ" };
   Object.keys(add).forEach((k) => { if (!(k in DICT)) DICT[k] = add[k]; });
   RX.push([/^(\S+) of (\S+) parts read$/, (m) => "تمت قراءة " + m[1] + " من " + m[2] + " قطعة"]);
@@ -3688,22 +3688,29 @@ const hvTilesHTML = () => {
 };
 /* the ring needs AI data; without it (and nothing cached) the ring is hidden so the tiles use the full width */
 function setRingBox(on) { const r = $(".hv-ring"), b = $(".hv-body"); if (r) r.hidden = !on; if (b) b.classList.toggle("noring", !on); }
-function paintHomeAi(a) {
-  const card = $("#homeAi"); if (!card || !a) return;
-  card.hidden = false; const g = $("#hvGrid"); if (g) g.classList.remove("noai");
-  hvRing(a.total ? a.read / a.total : 0); setRingBox(true);
-  $("#hvAiSub").textContent = fmtNum(a.read) + " of " + fmtNum(a.total) + " parts read";
-  const total = Math.max(1, a.total), vals = [a.ok, a.chk, a.weak, Math.max(0, a.total - a.read)];
+/* The ring and the capsules show real data only while AI Mode is on; with AI Mode off they rest at zero */
+function hvAiRender() {
+  const card = $("#homeAi"); if (!card) return;
+  const d = AIMODE.on ? HV.ai : null, total = (HV.ai && HV.ai.total) || HV.total || 0;
+  card.hidden = false; const g = $("#hvGrid"); if (g) g.classList.remove("noai"); setRingBox(true);
+  hvRing(d && d.total ? d.read / d.total : 0);
+  $("#hvAiSub").innerHTML = !AIMODE.on ? "Turn on AI Mode to see results" : d ? esc(fmtNum(d.read) + " of " + fmtNum(d.total) + " parts read") : "&nbsp;";
+  const vals = d ? [d.ok, d.chk, d.weak, Math.max(0, d.total - d.read)] : [0, 0, 0, 0], tot = Math.max(1, d ? d.total : total);
   card.querySelectorAll(".hv-bar").forEach((b, i) => {
-    const n = vals[i], frac = n / total, f = b.querySelector(".hv-fill");
+    const n = vals[i], frac = n / tot, f = b.querySelector(".hv-fill");
     hvCount(b.querySelector(".hv-bn"), n);
     b.querySelector(".hv-bp").textContent = Math.round(frac * 100) + "%";
     hvTwice(() => { f.style.height = n ? Math.max(9, Math.round(frac * 100)) + "%" : "0%"; });
   });
 }
+function paintHomeAi(a) { if (!a) return; HV.ai = a; hvAiRender(); }
+document.addEventListener("qpx-ai-mode", () => { if (!$("#homeAi")) return; if (AIMODE.on) loadHomeAi(HV.total); else hvAiRender(); });
 /* One result per part (the same pick AI Mode uses), grouped by the same confidence levels as the AI badge on the cards */
 async function loadHomeAi(total) {
-  const card = $("#homeAi"); if (!card || typeof sb === "undefined" || !sb) return;
+  const card = $("#homeAi"); if (!card) return;
+  if (total != null) HV.total = total;
+  if (!AIMODE.on) { hvAiRender(); return; }
+  if (typeof sb === "undefined" || !sb) return;
   const my = ++HV.aiTok;
   const cached = cacheGet("qpx-cache-home-ai"); if (cached && !card.dataset.on) { card.dataset.on = "1"; paintHomeAi(Object.assign({}, cached, { total: total || cached.total })); }
   try {
@@ -3715,7 +3722,7 @@ async function loadHomeAi(total) {
     by.forEach((list) => { const r = aiPick(list); if (!r) return; a.read++; const lv = aiLevel(r); if (lv === "ok") a.ok++; else if (lv === "chk") a.chk++; else a.weak++; });
     a.total = Math.max(total || 0, a.read);
     cacheSet("qpx-cache-home-ai", a); card.dataset.on = "1"; paintHomeAi(a);
-  } catch (e) { if (!card.dataset.on) setRingBox(false); /* no AI data (or no access): keep what is shown, or leave the card hidden */ }
+  } catch (e) { /* no AI data (or no access): keep what is shown (zeros if nothing was loaded) */ }
 }
 
 /* ===== JS 13g. HOME PAGE ===== */
@@ -3868,12 +3875,13 @@ function renderHome(view) {
     '<section class="hv ld" id="hv"><nav class="hv-qa">' +
     A("a", "#/add", "plus", "Add Part", "Register a new part") + A("button", "", "minus", "Consume Part", "Take a part out", "qaConsume") + A("a", "#/parts", "search", "Search Parts", "By name or number") +
     (isAdmin() ? A("a", "#/reports", "reports", "Reports", "Stock and activity") : "") + "</nav>" +
-    '<div class="hv-grid noai" id="hvGrid"><div class="hv-card"><div class="hv-hd"><div><h2>Stock overview</h2><p id="hvSub">Stock at a glance</p></div><span class="hv-pill"><i class="hv-dot"></i>Live</span></div>' +
+    '<div class="hv-grid" id="hvGrid"><div class="hv-card"><div class="hv-hd"><div><h2>Stock overview</h2><p id="hvSub">Stock at a glance</p></div><span class="hv-pill"><i class="hv-dot"></i>Live</span></div>' +
     '<div class="hv-body">' + ring + '<div class="hv-tiles" id="homeTiles">' + hvTilesHTML() + "</div></div></div>" +
-    '<div class="hv-card" id="homeAi" hidden><div class="hv-hd"><div><h2>AI reading confidence</h2><p id="hvAiSub">&nbsp;</p></div><span class="hv-pill">' + icon("sparkle") + "AI</span></div>" +
+    '<div class="hv-card" id="homeAi"><div class="hv-hd"><div><h2>AI reading confidence</h2><p id="hvAiSub">Turn on AI Mode to see results</p></div><span class="hv-pill">' + icon("sparkle") + "AI</span></div>" +
     '<div class="hv-bars">' + bar("ok", "Confident") + bar("chk", "Check") + bar("weak", "Weak") + bar("nr", "Not read") + "</div></div></div></section>" +
     '<section><div class="sh"><h2>Available Parts</h2><a class="link" href="#/parts">View all</a></div><div class="hrow" id="homeRow">' + skeletonCard().replace("pcard sk", "pcard small sk").repeat(3) + "</div></section>" +
     '<section><div class="sh"><h2>Recent Activity</h2></div><div class="card actlist" id="homeAct"><div style="padding:16px">' + skeleton(40) + "</div></div></section>";
+  hvAiRender();
   $("#qaConsume").addEventListener("click", openConsumePicker);
   wireCards($("#homeRow"));
   routeCleanup = () => { HOME.tok++; clearTimeout(HOME.timer); };
