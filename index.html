@@ -3122,27 +3122,33 @@ async function aiSetKey() {
   if (ok) toast("AI key saved");
   return ok;
 }
-async function aiExtract(blobs, lists) {
+const aiAbort = () => { const e = new Error("Cancelled"); e.aborted = true; return e; };
+/* Photos go to the server function `ai-fill` (keys stay on the server). It tries Gemini flash-lite, then Groq, then Gemini flash, 15 seconds each. */
+async function aiExtract(blobs, lists, signal) {
   const imgs = await Promise.all(blobs.map(aiBase64));
-  const prompt = AI_PROMPT + "\nPreferred values: " + JSON.stringify(lists);
-  const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }].concat(imgs.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } }))) }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
-  let last = null;
-  for (const m of AI_MODELS) {
-    let res;
-    try { res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": aiKey() }, body }); }
-    catch (e) { throw new Error("Cannot reach Google. Check your internet connection."); }
-    const t = await res.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* not JSON */ }
-    if (res.ok) {
-      const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-      const txt = parts.map((x) => x.text || "").join("").replace(/^\s*```json\s*|```\s*$/g, "");
-      try { const o = JSON.parse(txt); if (o && typeof o === "object") return o; } catch (e) { /* fall through */ }
-      throw new Error("The AI answer could not be understood. Try again.");
-    }
-    last = aiErr(res.status, (j && j.error && j.error.message) || t.slice(0, 200));
-    if (res.status === 404 || res.status === 429 || res.status >= 500) continue;
-    throw last;
-  }
-  throw last || new Error("AI is not available right now.");
+  if (signal && signal.aborted) throw aiAbort();
+  const ses = sb ? await sb.auth.getSession() : null;
+  const tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
+  if (!tok) throw new Error("Your session ended. Please sign in again.");
+  const ctl = new AbortController(); let late = false;
+  const stop = () => ctl.abort();
+  if (signal) signal.addEventListener("abort", stop);
+  const timer = setTimeout(() => { late = true; ctl.abort(); }, 70000); /* safety net: the server itself gives up after about 45 s */
+  let res, j = null;
+  try {
+    res = await fetch(SUPABASE_URL + "/functions/v1/ai-fill", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok, apikey: SUPABASE_ANON_KEY }, body: JSON.stringify({ images: imgs, lists: lists }), signal: ctl.signal });
+    try { j = await res.json(); } catch (e) { /* not JSON */ }
+  } catch (e) {
+    if (late) throw new Error("The AI took too long. Try again or fill the form by hand.");
+    if (signal && signal.aborted) throw aiAbort();
+    throw new Error("Cannot reach the server. Check your internet connection.");
+  } finally { clearTimeout(timer); if (signal) signal.removeEventListener("abort", stop); }
+  if (res.ok && j && j.code === "ok" && j.result && typeof j.result === "object") return j.result;
+  const code = j && j.code;
+  if (code === "cancelled") throw aiAbort();
+  if (res.status === 401 || res.status === 403 || code === "forbidden") throw new Error("Your session ended. Please sign in again.");
+  if (code === "all_limit") throw new Error("The free AI limit was reached. Wait a minute and try again.");
+  throw new Error("The AI could not read the photos right now. Try again or fill the form by hand.");
 }
 
 /* ===== JS 13d. PART FORM (used by Add page and Edit dialog) ===== */
@@ -3434,15 +3440,19 @@ function partForm(host, init, opt) {
   paintAll();
   Opts.loadFacets().then(() => { if (host.isConnected) refreshLists(); }); /* legacy values become selectable */
   /* AI: read the photos, then fill ONLY empty fields with values that exist in the app's lists. The user reviews before saving. */
+  let aiCtl = null;
   async function runAI() {
-    const b = sel("ai"), msg = sel("aiMsg"), html0 = b.innerHTML;
+    const b = sel("ai"), msg = sel("aiMsg");
+    if (aiCtl) { aiCtl.abort(); return; } /* second tap = cancel */
     const files = F.photos.filter((x) => x.file).slice(0, 4).map((x) => x.file);
     if (!files.length) { toast("Add a photo first", true); return; }
     if (!navigator.onLine) { toast("You are offline", true); return; }
-    if (!aiKey() && !(await aiSetKey())) return;
-    b.disabled = true; b.textContent = "Reading photos..."; msg.hidden = true;
+    const ctl = new AbortController(); aiCtl = ctl;
+    const html0 = b.innerHTML, cls0 = b.className;
+    b.classList.remove("primary"); b.textContent = "Cancel"; msg.hidden = true; /* green -> plain white button, text Cancel */
     try {
-      const r = await aiExtract(files, { part_name: Opts.names(), part_type: Opts.types(), make: Opts.makes(), position: o.position });
+      const r = await aiExtract(files, { part_name: Opts.names(), part_type: Opts.types(), make: Opts.makes(), position: o.position }, ctl.signal);
+      if (ctl.signal.aborted) throw aiAbort();
       const done = [], miss = [];
       if (r.part_name_en && !F.name) { const n = aiMatch(Opts.names(), r.part_name_en); if (n) { F.name = n; done.push("name"); } else miss.push("name: " + r.part_name_en); }
       if (r.category && !F.type) { const tl = Opts.types(F.name), t = aiMatch(tl.length ? tl : Opts.types(), r.category); if (t) { F.type = t; done.push("type"); } else miss.push("type: " + r.category); }
@@ -3472,10 +3482,11 @@ function partForm(host, init, opt) {
       msg.textContent = (done.length ? "Filled: " + done.join(", ") + ". Please review before saving." : "Nothing new to fill.") + conf + (miss.length ? " Not in your lists (use + Add if needed): " + miss.join("; ") + "." : "");
       msg.hidden = false; toast(done.length ? "Photos read. Review the fields." : "Nothing new to fill");
     } catch (e) {
-      msg.textContent = errText(e); msg.hidden = false; toast(errText(e), true);
-      if (e.badKey && isAdmin()) await aiSetKey();
+      if (e && e.aborted) { if (!ctl.quiet) toast("Cancelled"); }
+      else { msg.textContent = errText(e); msg.hidden = false; toast(errText(e), true); }
     }
-    b.disabled = false; b.innerHTML = html0;
+    if (aiCtl === ctl) aiCtl = null;
+    b.className = cls0; b.innerHTML = html0; b.disabled = false; /* back to the green button and its text */
   }
   const api = {
     setBarcode(code) { F.barcode = code; sel("barcode").value = code; change(); },
@@ -3504,8 +3515,8 @@ function partForm(host, init, opt) {
       if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
       return !first;
     },
-    reset() { F.photos.forEach((p) => { if (p.file) URL.revokeObjectURL(p.src); }); F = blank(); paintAll(); change(); },
-    dispose() { F.photos.forEach((p) => { if (p.file) URL.revokeObjectURL(p.src); }); }
+    reset() { if (aiCtl) { aiCtl.quiet = true; aiCtl.abort(); } F.photos.forEach((p) => { if (p.file) URL.revokeObjectURL(p.src); }); F = blank(); paintAll(); change(); },
+    dispose() { if (aiCtl) { aiCtl.quiet = true; aiCtl.abort(); } F.photos.forEach((p) => { if (p.file) URL.revokeObjectURL(p.src); }); }
   };
   return api;
 }
@@ -4712,7 +4723,8 @@ const ROUTES = {
   add:       { title: "Add",       icon: "plus",     admin: false },
   reports:   { title: "Reports",   icon: "reports",  admin: true },
   employees: { title: "Employees", icon: "users",    admin: true },
-  settings:  { title: "Settings",  icon: "settings", admin: false }
+  settings:  { title: "Settings",  icon: "settings", admin: false },
+  toread:    { title: "Parts to read", icon: "parts", admin: true }
 };
 const isAdmin = () => state.role === "admin";
 const roleLabel = (r) => r === "admin" ? "Admin" : "Employee";
@@ -4734,7 +4746,7 @@ function buildShell() {
   $("#sidebar").innerHTML = '<div class="logo">' + logo + "</div><nav>" + ["home", "parts", "add", "settings"].map(link).join("") + "</nav>" +
     (isAdmin() ? '<div class="div">Admin</div><nav>' + ["reports", "employees"].map(link).join("") + "</nav>" : "") +
     '<div class="aisb"><button class="sbtn ai-toggle" data-ai-toggle type="button">' + icon("sparkle", 20) + "<span>AI Mode</span><i class=\"sw\"></i></button>" +
-    '<button class="sbtn" data-ai-link type="button" role="switch">' + icon("search", 20) + "<span>Link info with number</span><i class=\"sw\"></i></button></div>" +
+    '<button class="sbtn" data-ai-link type="button" role="switch">' + icon("search", 20) + "<span>Link info with number</span><i class=\"sw\"></i></button>" + (isAdmin() ? '<button class="sbtn on" data-qs-dots type="button" role="switch">' + icon("check", 20) + "<span>Read status dots</span><i class=\"sw\"></i></button>" : "") + "</div>" +
     '<div class="foot"><div class="user"><div class="avatar">' + esc(uname.charAt(0).toUpperCase() || "?") + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(uname) + "</div>" +
     '<div class="muted" style="font-size:12px;line-height:16px">' + roleLabel(state.role) + "</div></div>" +
     '<button class="icon-btn" id="signOutD" aria-label="Sign out">' + icon("logout") + '</button></div><div class="ver">Quality Part X - v' + APP_VERSION + "</div></div>";
@@ -4774,6 +4786,7 @@ function render() {
     else if (name === "reports") renderReports(view);
     else if (name === "employees") renderEmployees(view);
     else if (name === "settings") renderSettings(view);
+    else if (name === "toread") renderToRead(view);
   }
   const fab = $("#fab"); if (fab) fab.hidden = (name === "add");
   $("#pageTitle").textContent = r.title;
@@ -5097,6 +5110,241 @@ start();
   }, { passive: true });
   document.addEventListener("pointerleave", function () { reset(cur); cur = null; }, true);
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".pcard .xp")) { reset(cur); cur = null; } }, true);
+})();
+/* ===== JS 14. READ STATUS DOTS, "PARTS TO READ" PAGE (#/toread) AND THE BELL (admin only). Dot: green = read well (75%+), orange = weak, red = failed, none = not read yet. The page sends only the parts you keep to the server queue. ===== */
+(function () {
+  const T = (en, ar) => (L.lang === "ar" ? ar : en);
+  const QS = { map: new Map(), parts: [], full: new Map(), loaded: false, loading: null, mode: "list", removed: new Set(), weak: false, run: null, timer: 0, tok: 0, paused: false, last: 0, onPage: false };
+  const REASONS = { "The free AI limit was reached.": "انتهى الحد المجاني", "The AI service was busy.": "الخدمة مشغولة", "The AI key was rejected.": "تم رفض مفتاح الذكاء الاصطناعي", "The AI service refused the request.": "رفضت الخدمة الطلب", "The AI service did not answer in time.": "لم تستجب الخدمة في الوقت المناسب", "A photo could not be loaded.": "تعذر تحميل صورة", "The AI answer could not be understood.": "الرد غير مفهوم", "The result could not be saved.": "تعذر حفظ النتيجة", "The AI request failed.": "فشل الطلب", "This part has no photos.": "لا توجد صور للقطعة", "Low confidence - please check.": "ثقة منخفضة" };
+  const reasonText = (r) => (L.lang === "ar" ? REASONS[r] || r : r);
+  const css = document.createElement("style");
+  css.textContent = ".qsd{position:absolute;top:8px;inset-inline-end:8px;z-index:3;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 1px 4px rgba(0,0,0,.45);cursor:pointer}" +
+    "html.qs-off .qsd,.qsd.l0{display:none}.qsd.l1{background:#E5484D}.qsd.l2{background:#F59E0B}.qsd.l3{background:#27AE60}" +
+    ".qsrow{margin:0 0 12px}.qsrow .btn{min-height:36px;padding:0 14px}" +
+    "#qsBell{position:relative;overflow:visible}#qsBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    "#qsBell.gold{color:#F5B301}#qsBell.gold svg{fill:currentColor}" +
+    ".qsbadge{position:absolute;top:5px;inset-inline-end:5px;transform:translate(45%,-45%);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#F59E0B;color:#fff;font-size:11px;font-weight:700;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--bg)}" +
+    "[dir=rtl] .qsbadge{transform:translate(-45%,-45%)}.qsbadge.red{background:#E5484D}.qsbadge[hidden]{display:none}" +
+    "@media (max-width:1023px){#qsBell{display:none}}" +
+    ".qpg{padding-bottom:96px}.qph{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}.qph h2{margin:0;font-size:20px}.qph p{margin:2px 0 0;color:var(--muted);font-size:14px}.qph .sp{flex:1}" +
+    ".qsw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}" +
+    ".qsrm{position:absolute;top:8px;inset-inline-start:8px;z-index:3;width:28px;height:28px;border-radius:50%;border:0;background:rgba(8,14,22,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.qsrm:hover{background:rgba(229,72,77,.92)}" +
+    ".qpg .pcard.qspend{opacity:.5}" +
+    ".qpbar{position:fixed;z-index:44;inset-inline:0;bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgba(0,0,0,.2)}" +
+    "@media (min-width:1024px){.qpbar{bottom:0;inset-inline-start:var(--sidebar-w)}}" +
+    ".qpbar .m{flex:1;min-width:0;font-size:14px;color:var(--muted)}.qpbar .m b{color:var(--text)}.qprog{height:6px;border-radius:3px;background:var(--border);margin-top:6px;overflow:hidden}.qprog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}";
+  document.head.appendChild(css);
+
+  const admin = () => typeof isAdmin === "function" && isAdmin() && sb;
+  if (typeof DICT === "object" && !("Read status dots" in DICT)) DICT["Read status dots"] = "دوائر حالة القراءة";
+  if (typeof DICT === "object" && !("Parts to read" in DICT)) DICT["Parts to read"] = "قطع تحتاج قراءة";
+  const DOTS = { on: true };
+  try { DOTS.on = localStorage.getItem("qpx-qs-dots") !== "0"; } catch (e) { /* storage unavailable */ }
+  const paintDots = () => {
+    document.documentElement.classList.toggle("qs-off", !DOTS.on);
+    document.querySelectorAll("[data-qs-dots]").forEach((b) => { b.classList.toggle("on", DOTS.on); b.setAttribute("aria-checked", DOTS.on ? "true" : "false"); });
+  };
+  document.addEventListener("click", (e) => {
+    if (!(e.target.closest && e.target.closest("[data-qs-dots]"))) return;
+    DOTS.on = !DOTS.on;
+    try { localStorage.setItem("qpx-qs-dots", DOTS.on ? "1" : "0"); } catch (err) { /* storage unavailable */ }
+    paintDots();
+  });
+  paintDots();
+  const rank = (r) => (r.status === "failed" || r.status === "no_photos" ? 1 : r.status === "needs_review" || (Number(r.confidence) || 0) < 75 ? 2 : 3);
+
+  async function load(forceParts) {
+    if (QS.loading) return QS.loading;
+    QS.loading = (async () => {
+      try {
+        const [rows, parts] = await Promise.all([
+          fetchAll((a, b) => sb.from("ai_scan").select("part_id,provider,model,status,confidence,reason").order("part_id").order("provider").order("model").range(a, b)),
+          QS.loaded && !forceParts ? Promise.resolve(null) : fetchAll((a, b) => sb.from("parts").select("id,name,photos").order("id").range(a, b))
+        ]);
+        const m = new Map();
+        rows.forEach((r) => {
+          const k = String(r.part_id), v = rank(r), cur = m.get(k);
+          if (!cur || v > cur.v || (v === cur.v && v === 2 && (Number(r.confidence) || 0) > cur.conf)) m.set(k, { v, conf: Math.round(Number(r.confidence) || 0), reason: r.reason || "" });
+        });
+        QS.map = m; if (parts) QS.parts = parts; QS.loaded = true; QS.last = Date.now();
+      } catch (e) { /* dots stay as they were */ }
+      QS.loading = null; paint(); updateRow(); updateBell();
+    })();
+    return QS.loading;
+  }
+  /* cheap refresh: new parts are noticed by comparing the parts count */
+  async function refresh(force) {
+    if (!admin() || (!force && Date.now() - QS.last < 20000)) return;
+    try {
+      const c = await sb.from("parts").select("id", { count: "exact", head: true });
+      await load(!c.error && typeof c.count === "number" && c.count !== QS.parts.length);
+    } catch (e) { /* try again later */ }
+  }
+  const info = (id) => QS.map.get(String(id)) || { v: 0, conf: 0, reason: "" };
+  const why = (id) => { const x = info(id); return x.v === 0 ? T("Not read yet", "لم تُقرأ بعد") : x.v === 1 ? T("Failed: ", "فشلت: ") + (reasonText(x.reason) || T("unknown reason", "سبب غير معروف")) : x.v === 2 ? T("Weak reading, confidence ", "قراءة ضعيفة، الثقة ") + x.conf + "%" : T("Read well, confidence ", "قراءة جيدة، الثقة ") + x.conf + "%"; };
+
+  function paint() {
+    if (!admin()) return;
+    document.querySelectorAll("#pgrid .pcard[data-id], #qsGrid .pcard[data-id]").forEach((c) => {
+      const ph = c.querySelector(".ph"); if (!ph) return;
+      let d = ph.querySelector(".qsd");
+      if (!d) { d = document.createElement("span"); ph.appendChild(d); }
+      const v = QS.loaded ? info(c.dataset.id).v : 0, cls = "qsd l" + v;
+      if (d.className !== cls) d.className = cls;
+      const t = QS.loaded ? why(c.dataset.id) : ""; if (d.title !== t) d.title = t;
+      if (c.closest("#qsGrid")) {
+        let x = ph.querySelector(".qsrm");
+        if (QS.mode === "list" && !x) { ph.insertAdjacentHTML("beforeend", '<button type="button" class="qsrm" data-qsrm="' + esc(c.dataset.id) + '" title="' + T("Remove from the list", "إزالة من القائمة") + '" aria-label="' + T("Remove from the list", "إزالة من القائمة") + '">' + icon("x", 14) + "</button>"); }
+        else if (QS.mode !== "list" && x) x.remove();
+        const pend = QS.mode === "run" && QS.run && QS.run.pending && QS.run.pending.has(String(c.dataset.id));
+        c.classList.toggle("qspend", !!pend);
+      }
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const d = e.target.closest && e.target.closest(".qsd"); if (!d) return;
+    e.stopPropagation(); e.preventDefault();
+    const c = d.closest(".pcard"); if (c) toast(why(c.dataset.id), info(c.dataset.id).v === 1);
+  }, true);
+
+  const todo = () => QS.parts.filter((p) => { const v = info(p.id).v; return v === 0 || v === 1 || (QS.weak && v === 2); }).map((p) => String(p.id));
+  const countTodo = () => QS.parts.filter((p) => { const v = info(p.id).v; return v === 0 || v === 1; }).length;
+  const countRed = () => QS.parts.filter((p) => info(p.id).v === 1).length;
+  function updateRow() {
+    const b = document.getElementById("qsBtn"); if (!b || !QS.loaded) return;
+    b.textContent = T("Parts to read (", "قطع تحتاج قراءة (") + countTodo() + ")";
+  }
+  /* the bell (desktop header): white and quiet at 0, gold with a badge when there is something to read */
+  function updateBell() {
+    const b = document.getElementById("qsBell"); if (!b) return;
+    const n = QS.loaded ? countTodo() : 0, bd = b.querySelector(".qsbadge");
+    b.classList.toggle("gold", n > 0);
+    bd.hidden = n === 0; bd.textContent = n > 99 ? "99+" : String(n);
+    bd.classList.toggle("red", countRed() > 0);
+    const lab = n > 0 ? T(n + " parts need reading", n + " قطعة تحتاج قراءة") : T("No parts to read", "لا توجد قطع تحتاج قراءة");
+    b.title = lab; b.setAttribute("aria-label", lab);
+  }
+  function ensureBell() {
+    if (!admin() || document.getElementById("qsBell")) return;
+    const tools = document.querySelector(".topbar .tools"); if (!tools) return;
+    tools.insertAdjacentHTML("afterbegin", '<button class="icon-btn" id="qsBell" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="qsbadge" hidden></span></button>');
+    updateBell(); if (!QS.loaded) load(); else refresh();
+  }
+  function ensureRow() {
+    if (!admin()) return;
+    const pc = document.getElementById("pcount");
+    if (pc && !document.getElementById("qsRow")) {
+      pc.insertAdjacentHTML("afterend", '<div class="qsrow" id="qsRow"><button class="btn" id="qsBtn" type="button">' + T("Parts to read", "قطع تحتاج قراءة") + "</button></div>");
+      updateRow(); if (!QS.loaded) load();
+    }
+  }
+  let raf = 0;
+  new MutationObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; paintDots(); ensureBell(); if (document.getElementById("pgrid") || document.getElementById("pcount") || document.getElementById("qsGrid")) { ensureRow(); paint(); } }); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("focus", () => refresh());
+  setInterval(() => { if (!document.hidden) refresh(); }, 180000);
+
+  /* ---------- the page ---------- */
+  async function fetchFull(ids) {
+    const need = ids.filter((id) => !QS.full.has(id));
+    for (let i = 0; i < need.length; i += 80) {
+      const r = await sb.from("parts").select("*").in("id", need.slice(i, i + 80));
+      if (r.error) throw r.error;
+      (r.data || []).forEach((row) => QS.full.set(String(row.id), row));
+    }
+  }
+  const pageIds = () => (QS.mode === "list" ? todo().filter((id) => !QS.removed.has(id)) : QS.run ? QS.run.ids : []);
+  async function drawPage() {
+    const grid = document.getElementById("qsGrid"); if (!grid) return;
+    const ids = pageIds();
+    try { await fetchFull(ids); } catch (e) { toast(T("Could not load the parts.", "تعذر تحميل القطع."), true); return; }
+    if (!document.getElementById("qsGrid")) return;
+    const rows = ids.map((id) => QS.full.get(id)).filter(Boolean).sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+    grid.innerHTML = rows.map((r) => cardHTML(rowToPart(r))).join("");
+    hydrateCards(grid);
+    const em = document.getElementById("qpEmpty");
+    if (em) em.innerHTML = rows.length ? "" : '<p style="padding:24px 4px;color:var(--muted)">' + T("Nothing to read. Every part has been read.", "لا يوجد ما يحتاج قراءة. كل القطع تمت قراءتها.") + "</p>";
+    paint(); drawHead(); drawBar();
+  }
+  function drawHead() {
+    const h = document.getElementById("qpSub"), w = document.getElementById("qsWeakN"); if (!h) return;
+    const n = document.querySelectorAll("#qsGrid .pcard").length;
+    h.textContent = QS.mode === "list" ? n + " " + T("parts selected. Review them, remove any you do not want, then start.", "قطعة محددة. راجعها، وأزل ما لا تريده، ثم ابدأ.") : T("Processing runs on the server. You can leave this page.", "تتم المعالجة في الخادم. يمكنك مغادرة الصفحة.");
+    if (w) w.textContent = String(QS.parts.filter((p) => info(p.id).v === 2).length);
+  }
+  function drawBar() {
+    const bar = document.getElementById("qpBar"); if (!bar) return;
+    const n = document.querySelectorAll("#qsGrid .pcard").length;
+    if (QS.mode === "list") {
+      bar.innerHTML = '<div class="m"><b>' + n + "</b> " + T("selected", "محددة") + '</div><button class="btn primary" id="qsGo" type="button"' + (n ? "" : " disabled") + ">" + T("Start processing", "بدء المعالجة") + "</button>";
+    } else {
+      const fin = QS.run ? QS.run.finished : 0, tot = QS.run ? QS.run.total : 0, done = QS.mode === "done";
+      bar.innerHTML = '<div class="m"><b>' + (done ? T("Finished", "اكتملت المعالجة") : T("Processing", "جارٍ المعالجة")) + " " + fin + " / " + tot + "</b> " + (QS.paused ? T("Free limit reached. It continues by itself in about 30 minutes.", "انتهى الحد المجاني. يتابع تلقائيًا بعد نحو 30 دقيقة.") : "") +
+        '<div class="qprog"><i style="width:' + (tot ? Math.round((fin / tot) * 100) : 0) + '%"></i></div></div>' +
+        (done ? '<button class="btn primary" id="qsOk" type="button">' + T("Done", "تم") + "</button>" : '<button class="btn danger" id="qsStop" type="button">' + T("Stop", "إيقاف") + "</button>");
+    }
+  }
+  async function poll(tok) {
+    if (tok !== QS.tok || !QS.run || !QS.onPage) return;
+    let p = null;
+    try { const r = await sb.rpc("qpx_ai_progress", { ids: QS.run.ids }); if (!r.error) p = r.data; } catch (e) { /* retry next round */ }
+    await load();
+    if (tok !== QS.tok || !QS.run) return;
+    if (p) {
+      const rows = p.rows || [], pend = rows.filter((x) => x.state === "pending");
+      QS.paused = !!p.paused; QS.run.pending = new Set(pend.map((x) => String(x.id)));
+      QS.run.total = rows.length; QS.run.finished = rows.length - pend.length;
+      if (rows.length && pend.length === 0) { QS.mode = "done"; paint(); drawBar(); toast(T("Reading finished", "انتهت القراءة")); return; }
+    }
+    paint(); drawBar();
+    QS.timer = setTimeout(() => poll(tok), 7000);
+  }
+  function startPolling() { clearTimeout(QS.timer); QS.tok++; poll(QS.tok); }
+  function leave() { QS.onPage = false; clearTimeout(QS.timer); QS.tok++; }
+
+  window.renderToRead = async function (view) {
+    QS.onPage = true; if (QS.mode === "done") { QS.mode = "list"; QS.run = null; }
+    view.innerHTML = '<div class="qpg"><div class="qph"><a class="btn" href="#/parts">' + T("Back to Parts", "العودة إلى القطع") + '</a><div><h2>' + T("Parts to read", "قطع تحتاج قراءة") + '</h2><p id="qpSub">&nbsp;</p></div><span class="sp"></span>' +
+      '<label class="qsw"><input type="checkbox" id="qsWeak"' + (QS.weak ? " checked" : "") + "> " + T("Also add weak readings (", "أضف القراءات الضعيفة أيضًا (") + '<span id="qsWeakN">0</span>)</label></div>' +
+      '<div class="pgrid" id="qsGrid"></div><div id="qpEmpty"></div><div class="qpbar" id="qpBar"></div></div>';
+    wireCards(document.getElementById("qsGrid"));
+    if (typeof routeCleanup !== "undefined") routeCleanup = leave;
+    if (!QS.loaded) await load(); else await refresh(true);
+    if (!QS.run) {
+      try { /* a run may already be going on the server (started earlier, site was closed) */
+        const r = await sb.rpc("qpx_ai_progress", { ids: QS.parts.map((p) => p.id) });
+        const pend = !r.error && r.data && r.data.running ? (r.data.rows || []).filter((x) => x.state === "pending").map((x) => String(x.id)) : [];
+        if (pend.length) { QS.run = { ids: pend, total: pend.length, finished: 0, pending: new Set(pend) }; QS.mode = "run"; }
+      } catch (e) { /* normal list */ }
+    }
+    await drawPage();
+    if (QS.mode === "run") startPolling();
+    const g = document.getElementById("qsGrid");
+    if (g) new MutationObserver(() => { drawHead(); drawBar(); }).observe(g, { childList: true });
+  };
+
+  document.addEventListener("click", async (e) => {
+    const g = (s) => e.target.closest && e.target.closest(s);
+    if (g("#qsBtn") || g("#qsBell")) { location.hash = "#/toread"; return; }
+    const rm = g("[data-qsrm]");
+    if (rm) { e.stopPropagation(); e.preventDefault(); QS.removed.add(rm.dataset.qsrm); const c = rm.closest(".pcard"); if (c) c.remove(); return; }
+    if (g("#qsOk")) { QS.run = null; QS.mode = "list"; QS.removed.clear(); await drawPage(); return; }
+    if (g("#qsStop")) {
+      const r = await sb.rpc("qpx_ai_stop");
+      if (r.error) { toast(T("Could not stop: ", "تعذر الإيقاف: ") + r.error.message, true); return; }
+      clearTimeout(QS.timer); QS.tok++; QS.run = null; QS.mode = "list"; QS.paused = false;
+      toast(T("Stopped. Parts already read are kept.", "تم الإيقاف. ما قُرئ منها محفوظ.")); await load(); await drawPage(); return;
+    }
+    if (g("#qsGo")) {
+      const ids = Array.from(document.querySelectorAll("#qsGrid .pcard[data-id]")).map((c) => String(c.dataset.id));
+      if (!ids.length) return;
+      const b = g("#qsGo"); b.disabled = true;
+      const r = await sb.rpc("qpx_ai_enqueue", { ids });
+      if (r.error) { b.disabled = false; toast(T("Could not start: ", "تعذر البدء: ") + r.error.message, true); return; }
+      QS.run = { ids, total: ids.length, finished: 0, pending: new Set(ids) }; QS.mode = "run"; QS.paused = false; paint(); drawBar(); drawHead(); startPolling(); return;
+    }
+  });
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "qsWeak") { QS.weak = e.target.checked; QS.removed.clear(); drawPage(); } });
+  window.addEventListener("hashchange", () => { if (!String(location.hash).startsWith("#/toread")) { if (QS.onPage) leave(); refresh(); } });
 })();
 </script>
 
