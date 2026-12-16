@@ -5114,7 +5114,7 @@ start();
 /* ===== JS 14. READ STATUS DOTS, "PARTS TO READ" PAGE (#/toread) AND THE BELL (admin only). Dot: green = read well (75%+), orange = weak, red = failed, none = not read yet. The page sends only the parts you keep to the server queue. ===== */
 (function () {
   const T = (en, ar) => (L.lang === "ar" ? ar : en);
-  const QS = { map: new Map(), parts: [], full: new Map(), loaded: false, loading: null, mode: "list", removed: new Set(), weak: false, run: null, timer: 0, tok: 0, paused: false, last: 0, onPage: false };
+  const QS = { showSkipped: false, map: new Map(), parts: [], full: new Map(), loaded: false, loading: null, mode: "list", removed: new Set(), weak: false, run: null, timer: 0, tok: 0, paused: false, last: 0, onPage: false };
   const REASONS = { "The free AI limit was reached.": "انتهى الحد المجاني", "The AI service was busy.": "الخدمة مشغولة", "The AI key was rejected.": "تم رفض مفتاح الذكاء الاصطناعي", "The AI service refused the request.": "رفضت الخدمة الطلب", "The AI service did not answer in time.": "لم تستجب الخدمة في الوقت المناسب", "A photo could not be loaded.": "تعذر تحميل صورة", "The AI answer could not be understood.": "الرد غير مفهوم", "The result could not be saved.": "تعذر حفظ النتيجة", "The AI request failed.": "فشل الطلب", "This part has no photos.": "لا توجد صور للقطعة", "Low confidence - please check.": "ثقة منخفضة" };
   const reasonText = (r) => (L.lang === "ar" ? REASONS[r] || r : r);
   const css = document.createElement("style");
@@ -5126,7 +5126,7 @@ start();
     ".qsbadge{position:absolute;top:5px;inset-inline-end:5px;transform:translate(45%,-45%);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#F59E0B;color:#fff;font-size:11px;font-weight:700;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--bg)}" +
     "[dir=rtl] .qsbadge{transform:translate(-45%,-45%)}.qsbadge.red{background:#E5484D}.qsbadge[hidden]{display:none}" +
     "@media (max-width:1023px){#qsBell{display:none}}" +
-    ".qpg{padding-bottom:96px}.qph{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}.qph h2{margin:0;font-size:20px}.qph p{margin:2px 0 0;color:var(--muted);font-size:14px}.qph .sp{flex:1}" +
+    ".qpg{padding-bottom:96px}.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}.qhead h2{margin:0;font-size:20px}.qhead p{margin:2px 0 0;color:var(--muted);font-size:14px}.qhead .sp{flex:1}" +
     ".qsw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}" +
     ".qsrm{position:absolute;top:8px;inset-inline-start:8px;z-index:3;width:28px;height:28px;border-radius:50%;border:0;background:rgba(8,14,22,.62);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.qsrm:hover{background:rgba(229,72,77,.92)}" +
     ".qpg .pcard.qspend{opacity:.5}" +
@@ -5194,8 +5194,12 @@ start();
       const t = QS.loaded ? why(c.dataset.id) : ""; if (d.title !== t) d.title = t;
       if (c.closest("#qsGrid")) {
         let x = ph.querySelector(".qsrm");
-        if (QS.mode === "list" && !x) { ph.insertAdjacentHTML("beforeend", '<button type="button" class="qsrm" data-qsrm="' + esc(c.dataset.id) + '" title="' + T("Remove from the list", "إزالة من القائمة") + '" aria-label="' + T("Remove from the list", "إزالة من القائمة") + '">' + icon("x", 14) + "</button>"); }
-        else if (QS.mode !== "list" && x) x.remove();
+        const want = QS.mode !== "list" ? "" : QS.showSkipped ? "back" : "x";
+        if (x && x.dataset.qsm !== want) { x.remove(); x = null; }
+        if (want && !x) {
+          const lab = want === "x" ? T("Leave out of the list", "استبعاد من القائمة") : T("Put back in the list", "إعادة إلى القائمة");
+          ph.insertAdjacentHTML("beforeend", '<button type="button" class="qsrm" data-qsm="' + want + '" data-qsrm="' + esc(c.dataset.id) + '" title="' + lab + '" aria-label="' + lab + '">' + (want === "x" ? icon("x", 14) : "↩") + "</button>");
+        }
         const pend = QS.mode === "run" && QS.run && QS.run.pending && QS.run.pending.has(String(c.dataset.id));
         c.classList.toggle("qspend", !!pend);
       }
@@ -5207,9 +5211,13 @@ start();
     const c = d.closest(".pcard"); if (c) toast(why(c.dataset.id), info(c.dataset.id).v === 1);
   }, true);
 
-  const todo = () => QS.parts.filter((p) => { const v = info(p.id).v; return v === 0 || v === 1 || (QS.weak && v === 2); }).map((p) => String(p.id));
-  const countTodo = () => QS.parts.filter((p) => { const v = info(p.id).v; return v === 0 || v === 1; }).length;
-  const countRed = () => QS.parts.filter((p) => info(p.id).v === 1).length;
+  /* parts you chose to leave out are remembered in the site settings (options.custom_fields.qpx_ai_skip) */
+  const skipSet = () => new Set(((Opts.data && Opts.data.custom && Opts.data.custom.qpx_ai_skip) || []).map(String));
+  const saveSkip = (set) => saveOpts({ custom_fields: Object.assign({}, (Opts.data && Opts.data.custom) || {}, { qpx_ai_skip: Array.from(set) }) });
+  const todo = () => { const sk = skipSet(); return QS.parts.filter((p) => { const v = info(p.id).v; return !sk.has(String(p.id)) && (v === 0 || v === 1 || (QS.weak && v === 2)); }).map((p) => String(p.id)); };
+  const skippedIds = () => { const sk = skipSet(); return QS.parts.filter((p) => sk.has(String(p.id))).map((p) => String(p.id)); };
+  const countTodo = () => { const sk = skipSet(); return QS.parts.filter((p) => { const v = info(p.id).v; return !sk.has(String(p.id)) && (v === 0 || v === 1); }).length; };
+  const countRed = () => { const sk = skipSet(); return QS.parts.filter((p) => !sk.has(String(p.id)) && info(p.id).v === 1).length; };
   function updateRow() {
     const b = document.getElementById("qsBtn"); if (!b || !QS.loaded) return;
     b.textContent = T("Parts to read (", "قطع تحتاج قراءة (") + countTodo() + ")";
@@ -5252,7 +5260,7 @@ start();
       (r.data || []).forEach((row) => QS.full.set(String(row.id), row));
     }
   }
-  const pageIds = () => (QS.mode === "list" ? todo().filter((id) => !QS.removed.has(id)) : QS.run ? QS.run.ids : []);
+  const pageIds = () => (QS.mode === "list" ? (QS.showSkipped ? skippedIds() : todo()) : QS.run ? QS.run.ids : []);
   async function drawPage() {
     const grid = document.getElementById("qsGrid"); if (!grid) return;
     const ids = pageIds();
@@ -5268,13 +5276,17 @@ start();
   function drawHead() {
     const h = document.getElementById("qpSub"), w = document.getElementById("qsWeakN"); if (!h) return;
     const n = document.querySelectorAll("#qsGrid .pcard").length;
-    h.textContent = QS.mode === "list" ? n + " " + T("parts selected. Review them, remove any you do not want, then start.", "قطعة محددة. راجعها، وأزل ما لا تريده، ثم ابدأ.") : T("Processing runs on the server. You can leave this page.", "تتم المعالجة في الخادم. يمكنك مغادرة الصفحة.");
+    const sb2 = document.getElementById("qsSkipBtn");
+    if (sb2) { sb2.hidden = QS.mode !== "list"; sb2.textContent = QS.showSkipped ? T("Back to the list", "العودة إلى القائمة") : T("Left out (", "المستبعدة (") + skippedIds().length + ")"; }
+    h.textContent = QS.mode === "list" ? (QS.showSkipped ? n + " " + T("parts left out. They are never sent. Press the arrow to put one back.", "قطعة مستبعدة. لا تُرسل أبدًا. اضغط السهم لإعادة قطعة إلى القائمة.") : n + " " + T("parts selected. Review them, leave out any you do not want, then start.", "قطعة محددة. راجعها، واستبعد ما لا تريده، ثم ابدأ.")) : T("Processing runs on the server. You can leave this page.", "تتم المعالجة في الخادم. يمكنك مغادرة الصفحة.");
     if (w) w.textContent = String(QS.parts.filter((p) => info(p.id).v === 2).length);
   }
   function drawBar() {
     const bar = document.getElementById("qpBar"); if (!bar) return;
     const n = document.querySelectorAll("#qsGrid .pcard").length;
-    if (QS.mode === "list") {
+    if (QS.mode === "list" && QS.showSkipped) {
+      bar.innerHTML = '<div class="m"><b>' + n + "</b> " + T("left out", "مستبعدة") + "</div>";
+    } else if (QS.mode === "list") {
       bar.innerHTML = '<div class="m"><b>' + n + "</b> " + T("selected", "محددة") + '</div><button class="btn primary" id="qsGo" type="button"' + (n ? "" : " disabled") + ">" + T("Start processing", "بدء المعالجة") + "</button>";
     } else {
       const fin = QS.run ? QS.run.finished : 0, tot = QS.run ? QS.run.total : 0, done = QS.mode === "done";
@@ -5303,7 +5315,8 @@ start();
 
   window.renderToRead = async function (view) {
     QS.onPage = true; if (QS.mode === "done") { QS.mode = "list"; QS.run = null; }
-    view.innerHTML = '<div class="qpg"><div class="qph"><a class="btn" href="#/parts">' + T("Back to Parts", "العودة إلى القطع") + '</a><div><h2>' + T("Parts to read", "قطع تحتاج قراءة") + '</h2><p id="qpSub">&nbsp;</p></div><span class="sp"></span>' +
+    view.innerHTML = '<div class="qpg"><div class="qhead"><a class="btn" href="#/parts">' + T("Back to Parts", "العودة إلى القطع") + '</a><div><h2>' + T("Parts to read", "قطع تحتاج قراءة") + '</h2><p id="qpSub">&nbsp;</p></div><span class="sp"></span>' +
+      '<button class="btn" id="qsSkipBtn" type="button"></button>' +
       '<label class="qsw"><input type="checkbox" id="qsWeak"' + (QS.weak ? " checked" : "") + "> " + T("Also add weak readings (", "أضف القراءات الضعيفة أيضًا (") + '<span id="qsWeakN">0</span>)</label></div>' +
       '<div class="pgrid" id="qsGrid"></div><div id="qpEmpty"></div><div class="qpbar" id="qpBar"></div></div>';
     wireCards(document.getElementById("qsGrid"));
@@ -5326,7 +5339,17 @@ start();
     const g = (s) => e.target.closest && e.target.closest(s);
     if (g("#qsBtn") || g("#qsBell")) { location.hash = "#/toread"; return; }
     const rm = g("[data-qsrm]");
-    if (rm) { e.stopPropagation(); e.preventDefault(); QS.removed.add(rm.dataset.qsrm); const c = rm.closest(".pcard"); if (c) c.remove(); return; }
+    if (rm) {
+      e.stopPropagation(); e.preventDefault();
+      const sk = skipSet(), id = String(rm.dataset.qsrm);
+      if (rm.dataset.qsm === "back") sk.delete(id); else sk.add(id);
+      const ok = await saveSkip(sk);
+      if (!ok) return;
+      const c = rm.closest(".pcard"); if (c) c.remove();
+      toast(rm.dataset.qsm === "back" ? T("Put back in the list.", "أُعيدت إلى القائمة.") : T("Left out. It will not come back after a refresh.", "تم الاستبعاد. لن تعود بعد التحديث."));
+      updateRow(); updateBell(); drawHead(); return;
+    }
+    if (g("#qsSkipBtn")) { QS.showSkipped = !QS.showSkipped; await drawPage(); return; }
     if (g("#qsOk")) { QS.run = null; QS.mode = "list"; QS.removed.clear(); await drawPage(); return; }
     if (g("#qsStop")) {
       const r = await sb.rpc("qpx_ai_stop");
